@@ -203,36 +203,39 @@ nav button.on{color:var(--red);font-weight:700}
 #dlg.on{display:grid}
 #dlg div{background:var(--card);border-radius:14px;padding:18px;max-width:420px;width:100%}
 #dlg p{margin:0 0 14px;white-space:pre-line}
-#printArea{display:none}
+/* print sheet: drawn off-screen, turned into one A4-landscape image, then printed */
+#printArea{position:fixed;left:-20000px;top:0;pointer-events:none}
+#printImg{display:none}
+#busy{position:fixed;inset:0;z-index:11;background:#000a;color:#fff;display:none;place-items:center;font-size:17px;text-align:center;padding:20px}
+#busy.on{display:grid}
+.sheet{width:297mm;height:210mm;padding:6mm;background:#fff;color:#000;display:flex;box-sizing:border-box}
+.sheet .cp{width:138mm;height:198mm;flex:none;display:flex;flex-direction:column;font:9.6pt/1.45 Battambang,sans-serif;color:#000;overflow:hidden;position:relative}
+.sheet .cut{width:9mm;flex:none;display:flex;justify-content:center}.sheet .cut::before{content:"";border-left:1px dashed #888}
+.sheet .tag{position:absolute;bottom:1mm;right:0;font-size:8pt;border:1px solid #000;border-radius:2mm;padding:0 2mm}
+.sheet .ph{display:grid;grid-template-columns:17mm 1fr 17mm;align-items:center;text-align:center;margin-bottom:2mm}
+.sheet .ph img{width:17mm;height:17mm}
+.sheet .ph h1{font:15pt/1.5 Moul,serif;margin:0;color:#000}.sheet .ph h2{font:10.5pt/1.5 Moul,serif;margin:0}
+.sheet .pl{display:flex;gap:2.5mm;margin:.6mm 0;white-space:nowrap;align-items:baseline}
+.sheet .pl>span{display:flex;align-items:baseline;gap:1mm}
+.sheet .pl .g1{flex:1}
+.sheet .d{flex:1;border-bottom:1px dotted #000;min-width:6mm;padding:0 1mm;overflow:hidden;white-space:nowrap;font-weight:700;min-height:1.2em}
+.sheet .w6{flex:0 0 9mm}.sheet .w10{flex:0 0 12mm}.sheet .w17{flex:0 0 22mm}.sheet .w13{flex:0 0 14mm}.sheet .vs{font-size:8.7pt;gap:1.6mm}
+.sheet .bx{display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #000;vertical-align:-.4mm;text-align:center;font:700 8pt/3mm sans-serif;margin:0 .6mm}
+.sheet table.pt{width:100%;border-collapse:collapse;margin-top:2mm;table-layout:fixed}
+.sheet .pt td{border:1px solid #000;padding:.8mm 1.6mm;vertical-align:top}
+.sheet .pt .gr td{background:#e6e6e6;border-width:1.6px}
+.sheet .ln{display:flex;gap:1mm;align-items:baseline}
+.sheet .rx{flex:1;border:1px solid #000;border-top:0;display:grid;grid-template-columns:28mm 1fr;min-height:0}
+.sheet .rx>div:first-child{border-right:1px solid #000;display:grid;place-items:center}
+.sheet .rxl{padding:0 2mm;overflow:hidden;display:grid;align-content:start;column-gap:3mm}
+.sheet .rxl.many{grid-template-columns:1fr 1fr;font-size:8.6pt}
+.sheet .rxl div{height:6.9mm;line-height:6.6mm;border-bottom:1px solid #000;white-space:nowrap;overflow:hidden}
+.sheet .fu{border:1px solid #000;border-top:0;padding:1mm 1.6mm;display:flex;gap:2mm;align-items:baseline;white-space:nowrap}
+.sheet .sg{margin-top:2mm;padding-left:2mm}
 @media print{
- @page{size:A4 landscape;margin:6mm}
- html,body{background:#fff!important;color:#000!important;padding:0;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- header,nav,main,#toast,#dlg{display:none!important}
- #printArea{display:flex;width:285mm;height:197mm;overflow:hidden}
- .cp{width:138mm;height:197mm;display:flex;flex-direction:column;font:9.6pt/1.45 Battambang,sans-serif;color:#000;overflow:hidden;position:relative}
- .cut{width:9mm;flex:none;border-left:1px dashed #999;margin-left:4.5mm}
- .tag{position:absolute;bottom:1mm;right:0;font-size:8pt;border:1px solid #000;border-radius:2mm;padding:.3mm 2mm}
- .ph{display:grid;grid-template-columns:17mm 1fr 17mm;align-items:center;text-align:center;margin-bottom:2mm}
- .ph img{width:17mm;height:17mm}
- .ph h1{font:15pt/1.5 Moul,serif;margin:0}.ph h2{font:10.5pt/1.5 Moul,serif;margin:0}
- .pl{display:flex;gap:2.5mm;margin:.6mm 0;white-space:nowrap;align-items:baseline}
- .pl>span{display:flex;align-items:baseline;gap:1mm;min-width:0}
- .pl .g1{flex:1}
- .d{flex:1;border-bottom:1px dotted #000;min-width:6mm;padding:0 1mm;overflow:hidden;text-overflow:ellipsis;font-weight:700;min-height:1.2em}
- .w6{flex:0 0 9mm}.w10{flex:0 0 12mm}.w17{flex:0 0 22mm}.w13{flex:0 0 14mm}.vs{font-size:8.7pt;gap:1.6mm}
- .bx{display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #000;vertical-align:-.4mm;text-align:center;font:700 8pt/3mm sans-serif;margin:0 .6mm}
- table.pt{width:100%;border-collapse:collapse;margin-top:2mm;table-layout:fixed}
- .pt td{border:1px solid #000;padding:.8mm 1.6mm;vertical-align:top}
- .pt .gr td{background:#e8e8e8}
- .pt .gr{outline:1.5px solid #000}
- .ln{display:flex;gap:1mm;align-items:baseline}.ln .d{font-weight:700}
- .rx{flex:1;border:1px solid #000;border-top:0;display:grid;grid-template-columns:28mm 1fr;min-height:0}
- .rx>div:first-child{border-right:1px solid #000;display:grid;place-items:center}
- .rxl{padding:1mm 2mm;background:repeating-linear-gradient(transparent 0 6.6mm,#000 6.6mm 6.9mm);line-height:6.9mm;overflow:hidden}
- .rxl.many{columns:2;column-gap:3mm}
- .rxl div{break-inside:avoid}
- .fu{border:1px solid #000;border-top:0;padding:1mm 1.6mm;display:flex;gap:2mm;align-items:baseline;white-space:nowrap}
- .sg{margin-top:2mm;padding-left:2mm}
+ html,body{background:#fff!important;padding:0!important;margin:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body>*{display:none!important}
+ #printImg{display:block!important;margin:0 auto;page-break-after:avoid;break-after:avoid}
 }
 </style>
 <nav>
@@ -243,8 +246,13 @@ nav button.on{color:var(--red);font-weight:700}
 <div id="toast"></div>
 <div id="dlg"><div><p id="dMsg"></p><div class="row" style="gap:8px;justify-content:flex-end"><button class="btn" type="button" id="dNo">បោះបង់</button><button class="btn p" type="button" id="dYes">យល់ព្រម</button></div></div></div>
 <div id="printArea"></div>
+<img id="printImg" alt="">
+<div id="busy"><div>កំពុងរៀបចំវេជ្ជបញ្ជាសម្រាប់បោះពុម្ព…</div></div>
+<style id="pageCss">@page{size:A4 landscape;margin:0}#printImg{width:295mm;height:208mm}</style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -291,7 +299,16 @@ const doSave=()=>{const o=getForm();if(!o.name){toast('សូមបញ្ចូ�
  if(cur){const i=RECS.findIndex(r=>r.id===cur);o.id=cur;o.ts=RECS[i]?.ts||Date.now();if(i>-1)RECS[i]=o;else RECS.unshift(o)}else{o.id='r'+Date.now();o.ts=Date.now();RECS.unshift(o);cur=o.id}
  save('rx_recs',RECS);$('#editing').textContent='កំពុងកែ: '+o.name;renderRecs();return o};
 $('#bSave').onclick=()=>{if(doSave())toast('បានរក្សាទុក ✓')};
-$('#bPrint').onclick=()=>{const o=doSave();if(!o)return;buildPrint(o);try{window.print()}catch(e){toast('ការបោះពុម្ពមិនដំណើរការនៅទីនេះទេ — សូមបើកពីកម្មវិធីដែលបានតម្លើង')}};
+$('#bPrint').onclick=async()=>{const o=doSave();if(!o)return;buildPrint(o);
+ if(!window.html2canvas){toast('កំពុងផ្ទុកកម្មវិធីបោះពុម្ព… សូមភ្ជាប់អ៊ីនធឺណិត ហើយចុចម្តងទៀត');return}
+ $('#busy').classList.add('on');let c;
+ try{c=await renderSheet()}catch(e){$('#busy').classList.remove('on');toast('រៀបចំការបោះពុម្ពមិនបាន');return}
+ $('#pageCss').textContent=c.width>c.height?'@page{size:A4 landscape;margin:0}#printImg{width:295mm;height:208mm}':'@page{size:A4 portrait;margin:0}#printImg{width:208mm;height:295mm}';
+ const img=$('#printImg');img.src=c.toDataURL('image/png');try{await img.decode()}catch(e){}
+ $('#busy').classList.remove('on');
+ let ok=typeof window.print==='function';
+ if(ok){try{window.print()}catch(e){ok=false}}
+ if(!ok){try{savePdf(c,o);toast('បានរក្សាទុកជា PDF — បើកឯកសារនោះដើម្បីបោះពុម្ព')}catch(e){toast('ការបោះពុម្ពមិនដំណើរការនៅទីនេះទេ')}}};
 
 /* print */
 const bx=v=>`<span class="bx">${v?'✓':''}</span>`,rb=(o,k,v)=>bx(o[k]===v);
@@ -314,11 +331,20 @@ const copyHTML=(o,tag)=>{const M=o.meds||[];
  <tr><td>សេវាផ្សេងៗទៀត:${bx(o.oth)}</td><td colspan="2"><div class="ln">សូមបញ្ជាក់:${D(o.othTxt)}</div></td></tr>
  <tr class="gr"><td>ជំងឺសង្គ្រោះបន្ទាន់ មានស្ថេរភាព និងធ្វើការបញ្ជូន ${bx(o.emg)}</td><td colspan="2">បានបំពេញលិខិតបញ្ជូន ? ${rb(o,'refL','បានបំពេញ')}បានបំពេញ ${rb(o,'refL','មិនបានបំពេញ')}មិនបានបំពេញ<div class="ln">បញ្ជូនទៅ:${D(o.refTo)}បញ្ជូននៅម៉ោង:${D(o.refTime,'w10')}</div>តើបានហៅទូរស័ព្ទទៅមូលដ្ឋានសុខាភិបាលដែលត្រូវបញ្ជូនទៅហើយឬនៅ?<br>${rb(o,'called','បានហៅ')}បានហៅ &nbsp;&nbsp; ${rb(o,'called','មិនបានហៅ')}មិនបានហៅ</td></tr>
  </table>
- <div class="rx"><div>ថ្នាំព្យាបាល:</div><div class="rxl${M.length>5?' many':''}">${M.map((m,i)=>`<div><b>${i+1}. ${esc(m.n)}</b>${m.q?' ('+esc(m.q)+')':''}${m.u?' — '+esc(m.u):''}</div>`).join('')}</div></div>
+ <div class="rx"><div>ថ្នាំព្យាបាល:</div><div class="rxl${M.length>7?' many':''}">${[...M.map((m,i)=>`<div><b>${i+1}. ${esc(m.n)}</b>${m.q?' ('+esc(m.q)+')':''}${m.u?' — '+esc(m.u):''}</div>`),...Array(Math.max(0,(M.length>7?28:14)-M.length)).fill('<div></div>')].join('')}</div></div>
  <div class="fu">កាលបរិច្ឆេទពិនិត្យលើកក្រោយ:${D(o.fu?kmDate(o.fu):'')}${bx(o.fuNone)}មិនចាំបាច់មកពិនិត្យតាមដានលើកក្រោយ</div>
  <div class="sg">ហត្ថលេខាពេទ្យព្យាបាល:<br><br><span class="d" style="display:inline-block;width:60mm;text-align:center">${esc(o.doc)}</span></div>
  </div>`};
-const buildPrint=o=>{$('#printArea').innerHTML=copyHTML(o,'សម្រាប់អ្នកជំងឺ')+'<div class="cut"></div>'+copyHTML(o,'សម្រាប់មណ្ឌលសុខភាព')};
+const buildPrint=o=>{$('#printArea').innerHTML='<div class="sheet">'+copyHTML(o,'សម្រាប់អ្នកជំងឺ')+'<div class="cut"></div>'+copyHTML(o,'សម្រាប់មណ្ឌលសុខភាព')+'</div>'};
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* draw the A4-landscape sheet to a canvas (fonts baked in, same result on every phone) */
+const renderSheet=async()=>{
+ try{await Promise.all([document.fonts.load('16px Battambang','ក'),document.fonts.load('700 16px Battambang','ក'),document.fonts.load('16px Moul','ក')]);await document.fonts.ready}catch(e){}
+ const el=$('#printArea .sheet');const c=await html2canvas(el,{scale:2.6,backgroundColor:'#fff',useCORS:true,logging:false,width:el.offsetWidth,height:el.offsetHeight});
+ if(!isIOS)return c;
+ const r=document.createElement('canvas');r.width=c.height;r.height=c.width;const g=r.getContext('2d');g.translate(r.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return r};
+const savePdf=(c,o)=>{const{jsPDF}=window.jspdf;const land=c.width>c.height;const pdf=new jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:'a4'});
+ pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,land?297:210,land?210:297);pdf.save('vechabanhchea-'+(o.name||'').replace(/\s+/g,'_')+'-'+(o.date||today())+'.pdf')};
 
 /* records */
 const renderRecs=()=>{const q=$('#q').value.trim().toLowerCase();const L=RECS.filter(r=>!q||[r.name,r.card,r.dx].join(' ').toLowerCase().includes(q));
