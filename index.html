@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>វេជ្ជបញ្ជា មណ្ឌលសុខភាពកំពង់ប្រាសាទ</title>
+<meta name="claude:search" content="A mobile web app in Khmer for filling in a health center's consultation and treatment form: patient details, vital signs, symptoms, diagnosis, child IMCI checks, referral and a medicine list. Diagnoses and medicines come from an editable list with autocomplete, records are saved on the phone, and each form prints as a paper prescription. Installable to the home screen like an app.">
+<meta name="theme-color" content="#c8102e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="វេជ្ជបញ្ជា">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+<style>
+/* VOICE clinical, calm, quick to fill on a phone in a busy consult room
+   IDEA the health center's own paper form, rebuilt as cards in one column
+   PICTURE the round red-cross logo in a red header band; the form itself is the picture
+   COLOUR white paper, logo red #c8102e as dominant, logo blue #1f3fbf as support, soft grey fields
+   TYPE Moul for the center name (like the paper), Battambang for everything else
+   LAYOUT one column ≤720px, sticky header, bottom tab bar, print view matches the paper form */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#111318);--card:light-dark(#fff,#1b1e25);--ink:light-dark(#16181d,#eceef2);--mut:light-dark(#5d6370,#a2a8b5);--line:light-dark(#dfe2e8,#2e333d);--fld:light-dark(#f7f8fa,#14171d);--red:#c8102e;--blue:light-dark(#1f3fbf,#8fa6ff);--ok:light-dark(#1b7a3a,#6fd193)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Battambang,"Khmer OS",sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));display:flex;gap:12px;align-items:center;box-shadow:0 2px 10px #0003}
+header img{width:46px;height:46px;border-radius:50%;background:#fff;padding:2px;flex:none}
+header h1{font:15px/1.5 Moul,serif;margin:0}
+header p{margin:0;font-size:13px;opacity:.9}
+#inst{margin-left:auto;flex:none;background:#fff;color:var(--red);border:0;border-radius:20px;padding:6px 12px;font-weight:700;font-size:14px;display:none}
+main{max-width:720px;margin:0 auto;padding:14px 12px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px;color:var(--blue);display:flex;align-items:center;gap:8px}
+.g{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.full{grid-column:1/-1}
+label.f{display:block;font-size:13px;color:var(--mut)}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:3px}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=search],select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--fld)}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.chk{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:4px 12px 4px 8px;border:1px solid var(--line);border-radius:22px;background:var(--fld);font-size:15px;margin:0 6px 6px 0;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--red);margin:0}
+.chk:has(input:checked){border-color:var(--red);background:light-dark(#fdecef,#3a1820)}
+.row{display:flex;flex-wrap:wrap;align-items:center}
+.lbl{font-size:14px;color:var(--mut);margin:4px 10px 6px 0}
+.sub{border-left:3px solid var(--red);padding-left:10px;margin-top:6px}
+.hide{display:none!important}
+.unit{font-size:12px;color:var(--mut)}
+.c-g{accent-color:#1b9e47!important}.c-y{accent-color:#e0b000!important}.c-r{accent-color:#d0021b!important}
+</style>
+<header>
+  <img src="icons/logo.png" alt="ស្លាកសញ្ញា មណ្ឌលសុខភាពកំពង់ប្រាសាទ">
+  <div><h1>មណ្ឌលសុខភាពកំពង់ប្រាសាទ</h1><p>ទម្រង់ពិគ្រោះនិងព្យាបាលជំងឺ</p></div>
+  <button id="inst" type="button">តម្លើង</button>
+</header>
+<main>
+<section class="view on" id="v-form">
+<style>
+.med{display:grid;grid-template-columns:minmax(0,1fr) 74px 40px;gap:6px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.med .use{grid-column:1/-1}
+.x{border:0;background:none;color:var(--red);font-size:22px;min-height:44px;cursor:pointer}
+.btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 16px;font-weight:700;cursor:pointer}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff}
+.btn.b{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#111)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0}
+#editing{font-size:13px;color:var(--mut);margin:0 0 8px}
+</style>
+<p id="editing"></p>
+<div class="card"><h2>ព័ត៌មានអ្នកជំងឺ</h2>
+ <div class="g">
+  <label class="f full">ឈ្មោះអ្នកជំងឺ<input type="text" data-f="name" autocomplete="off"></label>
+  <label class="f">អាយុ<input type="text" data-f="age" inputmode="decimal" placeholder="ឆ្នាំ ឬ ខែ"></label>
+  <div><div class="lbl">ភេទ</div><div class="row"><label class="chk"><input type="radio" name="sex" value="ស្រី">ស្រី</label><label class="chk"><input type="radio" name="sex" value="ប្រុស">ប្រុស</label></div></div>
+  <div class="full"><label class="chk"><input type="checkbox" data-f="community">ចុះសហគមន៍</label></div>
+  <label class="f full">អាសយដ្ឋាន<input type="text" data-f="addr"></label>
+  <label class="f">លេខប័ណ្ណសុខភាព<input type="text" data-f="card" inputmode="numeric"></label>
+  <label class="f">កាលបរិច្ឆេទ<input type="date" data-f="date"></label>
+  <label class="f">ទម្ងន់ <span class="unit">(kg)</span><input type="number" step="0.1" data-f="wt" inputmode="decimal"></label>
+  <label class="f">កំពស់ <span class="unit">(cm)</span><input type="number" step="0.1" data-f="ht" inputmode="decimal"></label>
+ </div>
+</div>
+<div class="card"><h2>សញ្ញាជីវិត</h2>
+ <div class="g g4">
+  <label class="f">ជីពចរ <span class="unit">/នាទី</span><input type="number" data-f="pulse" inputmode="numeric"></label>
+  <label class="f">ចង្វាក់ដង្ហើម <span class="unit">/នាទី</span><input type="number" data-f="resp" inputmode="numeric"></label>
+  <label class="f">សម្ពាធឈាម <span class="unit">mmHg</span><input type="text" data-f="bp" inputmode="numeric" placeholder="120/80"></label>
+  <label class="f">សីតុណ្ហភាព <span class="unit">°C</span><input type="number" step="0.1" data-f="temp" inputmode="decimal"></label>
+ </div>
+</div>
+<div class="card"><h2>ពិនិត្យ និងរោគវិនិច្ឆ័យ</h2>
+ <label class="chk"><input type="checkbox" data-f="opd">ផ្នែកពិគ្រោះជំងឺក្រៅ</label>
+ <div class="row"><span class="lbl">ករណី:</span><label class="chk"><input type="radio" name="case" value="ចាស់">ចាស់</label><label class="chk"><input type="radio" name="case" value="ថ្មី">ថ្មី</label></div>
+ <div class="g">
+  <label class="f full">រោគសញ្ញា<textarea data-f="sym"></textarea></label>
+  <label class="f full">រោគវិនិច្ឆ័យ<input type="text" data-f="dx" list="dxList" autocomplete="off" placeholder="វាយដើម្បីស្វែងរក…"></label>
+  <label class="f">អាយុផ្ទៃពោះ <span class="unit">(សប្តាហ៍)</span><input type="number" data-f="preg" inputmode="numeric"></label>
+ </div>
+</div>
+<div class="card"><h2>កុមារអាយុក្រោម ៥ឆ្នាំ</h2>
+ <label class="chk"><input type="checkbox" data-f="u5" data-tog="u5box">កុមារអាយុក្រោម ៥ឆ្នាំ</label>
+ <div class="sub hide" id="u5box">
+  <div class="row"><span class="lbl">បំពេញទម្រង់ IMCI?</span><label class="chk"><input type="radio" name="imci" value="បានបំពេញ">បានបំពេញ</label><label class="chk"><input type="radio" name="imci" value="មិនបានបំពេញ">មិនបានបំពេញ</label></div>
+  <div class="row"><span class="lbl">ទម្ងន់/អាយុ</span><label class="chk"><input class="c-g" type="radio" name="wfa" value="ពណ៌បៃតង">ពណ៌បៃតង</label><label class="chk"><input class="c-y" type="radio" name="wfa" value="ពណ៌ទឹកក្រូច">ពណ៌ទឹកក្រូច</label><label class="chk"><input class="c-r" type="radio" name="wfa" value="ពណ៌ក្រហម">ពណ៌ក្រហម</label></div>
+  <div class="lbl">ប្រសិនបើទម្ងន់/អាយុ មានពណ៌ក្រហម សូមវាស់ ទម្ងន់/កំពស់ :</div>
+  <div class="row"><label class="chk"><input type="radio" name="wfh" value="0 ធម្មតា (-1SD ឬលើស)">0 ធម្មតា (-1SD ឬលើស)</label><label class="chk"><input type="radio" name="wfh" value="-1SD (<-1SD ដល់ -2SD)">-1SD</label><label class="chk"><input type="radio" name="wfh" value="-2SD (<-2SD ដល់ -3SD)">-2SD</label><label class="chk"><input type="radio" name="wfh" value="-3SD (<-3SD)">-3SD</label></div>
+ </div>
+</div>
+<div class="card"><h2>សេវា និងតេស្ត</h2>
+ <div class="row"><label class="chk"><input type="checkbox" data-f="wound">របួស</label><label class="chk"><input type="checkbox" data-f="surg">វះកាត់តូច</label><label class="chk"><input type="checkbox" data-f="dress">រុំរបួស</label></div>
+ <label class="chk"><input type="checkbox" data-f="dm" data-tog="dmbox">ការពិនិត្យរកជំងឺទឹកនោមផ្អែម</label>
+ <div class="sub hide" id="dmbox"><label class="f">លទ្ធផល<input type="text" data-f="dmTxt" placeholder="ឧ. 110 mg/dL"></label></div>
+ <label class="chk"><input type="checkbox" data-f="mal" data-tog="malbox">តេស្តគ្រុនចាញ់</label>
+ <div class="sub hide" id="malbox"><label class="f">លទ្ធផល<input type="text" data-f="malTxt" list="malList"></label></div>
+ <label class="chk"><input type="checkbox" data-f="oth" data-tog="othbox">សេវាផ្សេងៗទៀត</label>
+ <div class="sub hide" id="othbox"><label class="f">សូមបញ្ជាក់<input type="text" data-f="othTxt"></label></div>
+ <datalist id="malList"><option value="អវិជ្ជមាន"><option value="Pf វិជ្ជមាន"><option value="Pv វិជ្ជមាន"><option value="Mix វិជ្ជមាន"></datalist>
+</div>
+<div class="card"><h2>ជំងឺសង្គ្រោះបន្ទាន់</h2>
+ <label class="chk"><input type="checkbox" data-f="emg" data-tog="emgbox">ជំងឺសង្គ្រោះបន្ទាន់ មានស្ថេរភាព និងធ្វើការបញ្ជូន</label>
+ <div class="sub hide" id="emgbox">
+  <div class="row"><span class="lbl">បានបំពេញលិខិតបញ្ជូន?</span><label class="chk"><input type="radio" name="refL" value="បានបំពេញ">បានបំពេញ</label><label class="chk"><input type="radio" name="refL" value="មិនបានបំពេញ">មិនបានបំពេញ</label></div>
+  <div class="g"><label class="f">បញ្ជូនទៅ<input type="text" data-f="refTo" list="refList"></label><label class="f">បញ្ជូននៅម៉ោង<input type="time" data-f="refTime"></label></div>
+  <datalist id="refList"><option value="មន្ទីរពេទ្យបង្អែកខេត្តព្រៃវែង"></datalist>
+  <div class="lbl">តើបានហៅទូរស័ព្ទទៅមូលដ្ឋានសុខាភិបាលដែលត្រូវបញ្ជូនទៅហើយឬនៅ?</div>
+  <div class="row"><label class="chk"><input type="radio" name="called" value="បានហៅ">បានហៅ</label><label class="chk"><input type="radio" name="called" value="មិនបានហៅ">មិនបានហៅ</label></div>
+ </div>
+</div>
+<div class="card"><h2>ថ្នាំព្យាបាល</h2>
+ <div id="meds"></div>
+ <button class="btn" type="button" id="addMed" style="width:100%">+ បន្ថែមថ្នាំ</button>
+ <datalist id="medList"></datalist><datalist id="dxList"></datalist>
+</div>
+<div class="card"><h2>ពិនិត្យលើកក្រោយ</h2>
+ <div class="g">
+  <label class="f">កាលបរិច្ឆេទពិនិត្យលើកក្រោយ<input type="date" data-f="fu"></label>
+  <div style="align-self:end"><label class="chk"><input type="checkbox" data-f="fuNone">មិនចាំបាច់មកពិនិត្យតាមដាន</label></div>
+  <label class="f full">ហត្ថលេខាពេទ្យព្យាបាល (ឈ្មោះ)<input type="text" data-f="doc"></label>
+ </div>
+</div>
+<div class="acts"><button class="btn" type="button" id="bNew">ថ្មី</button><button class="btn b" type="button" id="bSave">រក្សាទុក</button><button class="btn p" type="button" id="bPrint">បោះពុម្ព</button></div>
+</section>
+
+<section class="view" id="v-list">
+<style>
+.rec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rec:last-child{border-bottom:0}
+.rec b{font-size:16px}.rec small{color:var(--mut);display:block}
+.rec .ra{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.sm{min-height:40px;padding:4px 12px;font-size:14px}
+.empty{color:var(--mut);text-align:center;padding:30px 10px}
+</style>
+<div class="card"><h2>បញ្ជីអ្នកជំងឺ <span id="cnt" class="unit"></span></h2>
+ <input type="search" id="q" placeholder="ស្វែងរក ឈ្មោះ លេខប័ណ្ណ ឬរោគវិនិច្ឆ័យ" style="width:100%">
+ <div id="recs"></div>
+</div>
+<div class="card"><h2>នាំចេញ</h2>
+ <div class="row"><button class="btn" type="button" id="bCsv">ទាញយក Excel (CSV)</button>&nbsp;<button class="btn" type="button" id="bBak">បម្រុងទុក (JSON)</button>&nbsp;<label class="btn" style="display:inline-flex;align-items:center">ស្តារពីឯកសារបម្រុង<input type="file" id="fBak" accept=".json" hidden></label></div>
+</div>
+</section>
+
+<section class="view" id="v-data">
+<style>
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.tabs2 button.on{background:var(--blue);color:light-dark(#fff,#111);border-color:var(--blue)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.it small{color:var(--mut);display:block}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<div class="tabs2"><button class="btn on" type="button" data-k="dx">រោគវិនិច្ឆ័យ</button><button class="btn" type="button" data-k="med">ថ្នាំ</button></div>
+<div class="card"><h2 id="dTitle"></h2>
+ <div class="g"><label class="f full"><span id="l1">ឈ្មោះ</span><input type="text" id="n1"></label><label class="f full" id="w2"><span id="l2"></span><input type="text" id="n2"></label></div>
+ <p><button class="btn p" type="button" id="bAdd" style="width:100%">+ បន្ថែម</button></p>
+ <input type="search" id="dq" placeholder="ស្វែងរក…" style="width:100%">
+ <p class="note" id="dNote"></p>
+ <div id="items"></div>
+</div>
+<div class="card"><h2>នាំចូលបញ្ជីទាំងមូល</h2>
+ <p class="note">ជ្រើសឯកសារ Excel (.xlsx) ឬ CSV។ ជួរឈរទី១ = ឈ្មោះ, ជួរឈរទី២ = (ថ្នាំ) របៀបប្រើ ឬ (រោគវិនិច្ឆ័យ) កូដ។ ឬបិទភ្ជាប់ខាងក្រោម មួយបន្ទាត់មួយ ដោយបំបែកជួរឈរដោយ Tab ឬ |</p>
+ <input type="file" id="fImp" accept=".xlsx,.xls,.csv,.txt">
+ <textarea id="paste" style="width:100%;margin-top:8px" placeholder="Paracetamol 500mg | 1គ្រាប់ x 3ដង/ថ្ងៃ"></textarea>
+ <div class="row" style="gap:8px;margin-top:8px"><button class="btn b" type="button" id="bImpAdd">បន្ថែមទៅបញ្ជី</button><button class="btn" type="button" id="bImpRep">ជំនួសបញ្ជីទាំងមូល</button></div>
+</div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;min-height:62px;font-size:13px;color:var(--mut);display:grid;place-items:center;gap:0;cursor:pointer}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--red);font-weight:700}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;background:#222;color:#fff;padding:10px 18px;border-radius:24px;z-index:9;transition:.25s;font-size:15px;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#dlg{position:fixed;inset:0;background:#0007;z-index:10;display:none;place-items:center;padding:20px}
+#dlg.on{display:grid}
+#dlg div{background:var(--card);border-radius:14px;padding:18px;max-width:420px;width:100%}
+#dlg p{margin:0 0 14px;white-space:pre-line}
+#printArea{display:none}
+@media print{
+ @page{size:A4 landscape;margin:6mm}
+ html,body{background:#fff!important;color:#000!important;padding:0;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ header,nav,main,#toast,#dlg{display:none!important}
+ #printArea{display:flex;width:285mm;height:197mm;overflow:hidden}
+ .cp{width:138mm;height:197mm;display:flex;flex-direction:column;font:9.6pt/1.45 Battambang,sans-serif;color:#000;overflow:hidden;position:relative}
+ .cut{width:9mm;flex:none;border-left:1px dashed #999;margin-left:4.5mm}
+ .tag{position:absolute;bottom:1mm;right:0;font-size:8pt;border:1px solid #000;border-radius:2mm;padding:.3mm 2mm}
+ .ph{display:grid;grid-template-columns:17mm 1fr 17mm;align-items:center;text-align:center;margin-bottom:2mm}
+ .ph img{width:17mm;height:17mm}
+ .ph h1{font:15pt/1.5 Moul,serif;margin:0}.ph h2{font:10.5pt/1.5 Moul,serif;margin:0}
+ .pl{display:flex;gap:2.5mm;margin:.6mm 0;white-space:nowrap;align-items:baseline}
+ .pl>span{display:flex;align-items:baseline;gap:1mm;min-width:0}
+ .pl .g1{flex:1}
+ .d{flex:1;border-bottom:1px dotted #000;min-width:6mm;padding:0 1mm;overflow:hidden;text-overflow:ellipsis;font-weight:700;min-height:1.2em}
+ .w6{flex:0 0 9mm}.w10{flex:0 0 12mm}.w17{flex:0 0 22mm}.w13{flex:0 0 14mm}.vs{font-size:8.7pt;gap:1.6mm}
+ .bx{display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #000;vertical-align:-.4mm;text-align:center;font:700 8pt/3mm sans-serif;margin:0 .6mm}
+ table.pt{width:100%;border-collapse:collapse;margin-top:2mm;table-layout:fixed}
+ .pt td{border:1px solid #000;padding:.8mm 1.6mm;vertical-align:top}
+ .pt .gr td{background:#e8e8e8}
+ .pt .gr{outline:1.5px solid #000}
+ .ln{display:flex;gap:1mm;align-items:baseline}.ln .d{font-weight:700}
+ .rx{flex:1;border:1px solid #000;border-top:0;display:grid;grid-template-columns:28mm 1fr;min-height:0}
+ .rx>div:first-child{border-right:1px solid #000;display:grid;place-items:center}
+ .rxl{padding:1mm 2mm;background:repeating-linear-gradient(transparent 0 6.6mm,#000 6.6mm 6.9mm);line-height:6.9mm;overflow:hidden}
+ .rxl.many{columns:2;column-gap:3mm}
+ .rxl div{break-inside:avoid}
+ .fu{border:1px solid #000;border-top:0;padding:1mm 1.6mm;display:flex;gap:2mm;align-items:baseline;white-space:nowrap}
+ .sg{margin-top:2mm;padding-left:2mm}
+}
+</style>
+<nav>
+ <button type="button" class="on" data-v="form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg>វេជ្ជបញ្ជា</button>
+ <button type="button" data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 4h5M17 9h5M19 14h3"/></svg>បញ្ជីអ្នកជំងឺ</button>
+ <button type="button" data-v="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-45 12 12.5)"/><path d="M9.5 10l4.5 4.5"/></svg>ថ្នាំ & រោគ</button>
+</nav>
+<div id="toast"></div>
+<div id="dlg"><div><p id="dMsg"></p><div class="row" style="gap:8px;justify-content:flex-end"><button class="btn" type="button" id="dNo">បោះបង់</button><button class="btn p" type="button" id="dYes">យល់ព្រម</button></div></div></div>
+<div id="printArea"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('មិនអាចរក្សាទុកក្នុងឧបករណ៍នេះបានទេ')}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const kmDate=s=>{if(!s)return '';const[y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+const ask=m=>new Promise(r=>{$('#dMsg').textContent=m;$('#dlg').classList.add('on');$('#dYes').onclick=()=>{$('#dlg').classList.remove('on');r(true)};$('#dNo').onclick=()=>{$('#dlg').classList.remove('on');r(false)}});
+
+/* Sample lists — replace with your own data in the ថ្នាំ & រោគ tab */
+const SAMPLE_DX=[['ផ្តាសាយ (Common cold)','J00'],['រលាកបំពង់ក (Pharyngitis)','J02.9'],['រលាកទងសួត (Bronchitis)','J20.9'],['រលាកសួត (Pneumonia)','J18.9'],['រាគ (Diarrhoea)','A09'],['ក្រពះ (Gastritis)','K29.7'],['លើសសម្ពាធឈាម (Hypertension)','I10'],['ទឹកនោមផ្អែម ប្រភេទ២ (Type 2 diabetes)','E11.9'],['រលាកផ្លូវទឹកនោម (UTI)','N39.0'],['គ្រុនចាញ់ (Malaria)','B54'],['គ្រុនឈាម (Dengue)','A90'],['ឈឺក្បាល (Headache)','R51']];
+const SAMPLE_MED=[['Paracetamol 500mg','1គ្រាប់ x 3ដង/ថ្ងៃ'],['Amoxicillin 500mg','1គ្រាប់ x 3ដង/ថ្ងៃ x 7ថ្ងៃ'],['ORS','1កញ្ចប់ លាយទឹក 1លីត្រ'],['Zinc 20mg','1គ្រាប់/ថ្ងៃ x 10ថ្ងៃ'],['Omeprazole 20mg','1គ្រាប់ x 2ដង/ថ្ងៃ មុនបាយ'],['Metronidazole 250mg','2គ្រាប់ x 3ដង/ថ្ងៃ x 7ថ្ងៃ'],['Amlodipine 5mg','1គ្រាប់/ថ្ងៃ'],['Metformin 500mg','1គ្រាប់ x 2ដង/ថ្ងៃ ក្រោយបាយ'],['Chlorpheniramine 4mg','1គ្រាប់ x 2ដង/ថ្ងៃ'],['Vitamin B complex','1គ្រាប់ x 2ដង/ថ្ងៃ']];
+let DX=load('rx_dx',null),MED=load('rx_med',null);
+if(!DX)DX=SAMPLE_DX.map(([n,c])=>({n,c,s:1}));if(!MED)MED=SAMPLE_MED.map(([n,c])=>({n,c,s:1}));
+let RECS=load('rx_recs',[]),cur=null;
+
+const fillLists=()=>{$('#dxList').innerHTML=DX.map(d=>`<option value="${esc(d.n)}">${esc(d.c||'')}</option>`).join('');$('#medList').innerHTML=MED.map(d=>`<option value="${esc(d.n)}">${esc(d.c||'')}</option>`).join('')};
+
+/* medicines rows */
+const medRow=(m={})=>{const d=document.createElement('div');d.className='med';d.innerHTML=`<input type="text" class="mn" list="medList" placeholder="ឈ្មោះថ្នាំ" autocomplete="off"><input type="text" class="mq" placeholder="ចំនួន" inputmode="numeric"><button class="x" type="button" aria-label="លុប">×</button><input type="text" class="use mu" placeholder="របៀបប្រើ">`;
+ d.querySelector('.mn').value=m.n||'';d.querySelector('.mq').value=m.q||'';d.querySelector('.mu').value=m.u||'';
+ d.querySelector('.mn').addEventListener('change',e=>{const f=MED.find(x=>x.n===e.target.value);if(f&&f.c&&!d.querySelector('.mu').value)d.querySelector('.mu').value=f.c});
+ d.querySelector('.x').onclick=()=>d.remove();$('#meds').append(d);return d};
+$('#addMed').onclick=()=>medRow().querySelector('.mn').focus();
+
+/* form io */
+const RADIOS=['sex','case','imci','wfa','wfh','refL','called'];
+const getForm=()=>{const o={};$$('[data-f]').forEach(e=>o[e.dataset.f]=e.type==='checkbox'?e.checked:e.value.trim());RADIOS.forEach(n=>{const r=$(`input[name="${n}"]:checked`);o[n]=r?r.value:''});
+ o.meds=$$('#meds .med').map(d=>({n:d.querySelector('.mn').value.trim(),q:d.querySelector('.mq').value.trim(),u:d.querySelector('.mu').value.trim()})).filter(m=>m.n);return o};
+const setForm=o=>{$$('[data-f]').forEach(e=>{const v=o[e.dataset.f];if(e.type==='checkbox')e.checked=!!v;else e.value=v??''});RADIOS.forEach(n=>$$(`input[name="${n}"]`).forEach(r=>r.checked=r.value===o[n]));
+ $('#meds').innerHTML='';(o.meds&&o.meds.length?o.meds:[{}]).forEach(medRow);syncTog()};
+const syncTog=()=>$$('[data-tog]').forEach(c=>$('#'+c.dataset.tog).classList.toggle('hide',!c.checked));
+$$('[data-tog]').forEach(c=>c.addEventListener('change',syncTog));
+const doc0=()=>load('rx_doc','');
+const blank=()=>{cur=null;setForm({date:today(),doc:doc0()});$('#editing').textContent='វេជ្ជបញ្ជាថ្មី';};
+
+$('#bNew').onclick=async()=>{if(getForm().name&&!(await ask('ចាប់ផ្តើមទម្រង់ថ្មី? ព័ត៌មានដែលមិនទាន់រក្សាទុកនឹងបាត់។')))return;blank();scrollTo(0,0)};
+const doSave=()=>{const o=getForm();if(!o.name){toast('សូមបញ្ចូលឈ្មោះអ្នកជំងឺ');$('[data-f=name]').focus();return null}
+ if(o.doc)save('rx_doc',o.doc);
+ if(cur){const i=RECS.findIndex(r=>r.id===cur);o.id=cur;o.ts=RECS[i]?.ts||Date.now();if(i>-1)RECS[i]=o;else RECS.unshift(o)}else{o.id='r'+Date.now();o.ts=Date.now();RECS.unshift(o);cur=o.id}
+ save('rx_recs',RECS);$('#editing').textContent='កំពុងកែ: '+o.name;renderRecs();return o};
+$('#bSave').onclick=()=>{if(doSave())toast('បានរក្សាទុក ✓')};
+$('#bPrint').onclick=()=>{const o=doSave();if(!o)return;buildPrint(o);try{window.print()}catch(e){toast('ការបោះពុម្ពមិនដំណើរការនៅទីនេះទេ — សូមបើកពីកម្មវិធីដែលបានតម្លើង')}};
+
+/* print */
+const bx=v=>`<span class="bx">${v?'✓':''}</span>`,rb=(o,k,v)=>bx(o[k]===v);
+const D=(t,c='')=>`<span class="d ${c}">${esc(t)}</span>`;
+const copyHTML=(o,tag)=>{const M=o.meds||[];
+ return `<div class="cp"><span class="tag">${tag}</span>
+ <div class="ph"><img src="icons/logo.png" alt=""><div><h1>មណ្ឌលសុខភាពកំពង់ប្រាសាទ</h1><h2>ទម្រង់ពិគ្រោះនិងព្យាបាលជំងឺ</h2></div><img src="icons/logo.png" alt=""></div>
+ <div class="pl"><span class="g1">ឈ្មោះអ្នកជំងឺ:${D(o.name)}</span><span>អាយុ:${D(o.age,'w10')}</span><span>ភេទ: ស្រី${rb(o,'sex','ស្រី')} ប្រុស${rb(o,'sex','ប្រុស')}</span><span>ចុះសហគមន៍${bx(o.community)}</span></div>
+ <div class="pl"><span class="g1">អាសយដ្ឋាន:${D(o.addr)}</span></div>
+ <div class="pl"><span class="g1">លេខប័ណ្ណសុខភាព:${D(o.card)}</span><span>កាលបរិច្ឆេទ:${D(kmDate(o.date),'w17')}</span><span>ទម្ងន់:${D(o.wt,'w6')}</span><span>កំពស់:${D(o.ht,'w6')}</span></div>
+ <div class="pl vs"><span>សញ្ញាជីវិត: ជីពចរ${D(o.pulse,'w6')}/នាទី</span><span>ចង្វាក់ដង្ហើម${D(o.resp,'w6')}/នាទី</span><span>សម្ពាធឈាម${D(o.bp,'w13')}mmHg</span><span>សីតុណ្ហភាព${D(o.temp,'w6')}°C</span></div>
+ <table class="pt"><colgroup><col style="width:28mm"><col style="width:23mm"><col></colgroup>
+ <tr><td rowspan="4" style="vertical-align:middle;text-align:center">ផ្នែកពិគ្រោះជំងឺក្រៅ<br>${bx(o.opd)}</td><td rowspan="2">ករណី:${rb(o,'case','ចាស់')}ចាស់<br>${rb(o,'case','ថ្មី')}ថ្មី</td><td><div class="ln">រោគសញ្ញា:${D(o.sym)}</div></td></tr>
+ <tr><td><div class="ln">រោគវិនិច្ឆ័យ:${D(o.dx)}</div></td></tr>
+ <tr><td colspan="2"><div class="ln">អាយុផ្ទៃពោះ (ប្រសិនបើមាន ផ្ទៃពោះ)៖${D(o.preg)}សប្តាហ៍</div></td></tr>
+ <tr><td>កុមារអាយុក្រោម ៥ឆ្នាំ: ${bx(o.u5)}</td><td style="font-size:8.6pt">បំពេញទម្រង់ IMCI? ${rb(o,'imci','បានបំពេញ')}បានបំពេញ ${rb(o,'imci','មិនបានបំពេញ')}មិនបានបំពេញ<br>ទម្ងន់/អាយុ ${rb(o,'wfa','ពណ៌បៃតង')}ពណ៌បៃតង ${rb(o,'wfa','ពណ៌ទឹកក្រូច')}ពណ៌ទឹកក្រូច ${rb(o,'wfa','ពណ៌ក្រហម')}ពណ៌ក្រហម<br>ប្រសិនបើទម្ងន់/អាយុ មានពណ៌ក្រហមសូមធ្វើការវាស់ ទម្ងន់/កំពស់ :<br>${rb(o,'wfh','0 ធម្មតា (-1SD ឬលើស)')}0 ធម្មតា (-1SD ឬលើស) ${rb(o,'wfh','-1SD (<-1SD ដល់ -2SD)')}-1SD (&lt;-1SD ដល់ -2SD)<br>${rb(o,'wfh','-2SD (<-2SD ដល់ -3SD)')}-2SD (&lt;-2SD ដល់ -3SD) ${rb(o,'wfh','-3SD (<-3SD)')}-3SD (&lt;-3SD)</td></tr>
+ <tr><td>របួស ${bx(o.wound)}</td><td colspan="2">វះកាត់តូច ${bx(o.surg)} &nbsp;&nbsp;&nbsp; រុំរបួស ${bx(o.dress)}</td></tr>
+ <tr><td colspan="2"><div class="ln">ការពិនិត្យរកជំងឺទឹកនោមផ្អែម${bx(o.dm)}${D(o.dmTxt)}</div></td><td><div class="ln">តេស្តគ្រុនចាញ់ ${bx(o.mal)}${D(o.malTxt)}</div></td></tr>
+ <tr><td>សេវាផ្សេងៗទៀត:${bx(o.oth)}</td><td colspan="2"><div class="ln">សូមបញ្ជាក់:${D(o.othTxt)}</div></td></tr>
+ <tr class="gr"><td>ជំងឺសង្គ្រោះបន្ទាន់ មានស្ថេរភាព និងធ្វើការបញ្ជូន ${bx(o.emg)}</td><td colspan="2">បានបំពេញលិខិតបញ្ជូន ? ${rb(o,'refL','បានបំពេញ')}បានបំពេញ ${rb(o,'refL','មិនបានបំពេញ')}មិនបានបំពេញ<div class="ln">បញ្ជូនទៅ:${D(o.refTo)}បញ្ជូននៅម៉ោង:${D(o.refTime,'w10')}</div>តើបានហៅទូរស័ព្ទទៅមូលដ្ឋានសុខាភិបាលដែលត្រូវបញ្ជូនទៅហើយឬនៅ?<br>${rb(o,'called','បានហៅ')}បានហៅ &nbsp;&nbsp; ${rb(o,'called','មិនបានហៅ')}មិនបានហៅ</td></tr>
+ </table>
+ <div class="rx"><div>ថ្នាំព្យាបាល:</div><div class="rxl${M.length>5?' many':''}">${M.map((m,i)=>`<div><b>${i+1}. ${esc(m.n)}</b>${m.q?' ('+esc(m.q)+')':''}${m.u?' — '+esc(m.u):''}</div>`).join('')}</div></div>
+ <div class="fu">កាលបរិច្ឆេទពិនិត្យលើកក្រោយ:${D(o.fu?kmDate(o.fu):'')}${bx(o.fuNone)}មិនចាំបាច់មកពិនិត្យតាមដានលើកក្រោយ</div>
+ <div class="sg">ហត្ថលេខាពេទ្យព្យាបាល:<br><br><span class="d" style="display:inline-block;width:60mm;text-align:center">${esc(o.doc)}</span></div>
+ </div>`};
+const buildPrint=o=>{$('#printArea').innerHTML=copyHTML(o,'សម្រាប់អ្នកជំងឺ')+'<div class="cut"></div>'+copyHTML(o,'សម្រាប់មណ្ឌលសុខភាព')};
+
+/* records */
+const renderRecs=()=>{const q=$('#q').value.trim().toLowerCase();const L=RECS.filter(r=>!q||[r.name,r.card,r.dx].join(' ').toLowerCase().includes(q));
+ $('#cnt').textContent='('+RECS.length+')';
+ $('#recs').innerHTML=L.length?L.map(r=>`<div class="rec"><div><b>${esc(r.name)}</b><small>${esc([kmDate(r.date),[r.sex,r.age].filter(Boolean).join(' '),r.card].filter(Boolean).join(' · '))}</small><small>${esc(r.dx)}</small></div><div class="ra"><button class="btn sm" type="button" data-o="${esc(r.id)}">បើក</button><button class="btn sm" type="button" data-c="${esc(r.id)}">មកម្តងទៀត</button><button class="x" type="button" data-d="${esc(r.id)}" aria-label="លុប">×</button></div></div>`).join(''):'<p class="empty">មិនទាន់មានកំណត់ត្រា</p>'};
+$('#q').addEventListener('input',renderRecs);
+$('#recs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.o||b.dataset.c||b.dataset.d;const r=RECS.find(x=>x.id===id);if(!r)return;
+ if(b.dataset.o){cur=r.id;setForm(r);$('#editing').textContent='កំពុងកែ: '+r.name;go('form')}
+ else if(b.dataset.c){cur=null;setForm({name:r.name,age:r.age,sex:r.sex,addr:r.addr,card:r.card,community:r.community,ht:r.ht,case:'ចាស់',date:today(),doc:doc0()});$('#editing').textContent='ការមកពិនិត្យថ្មី: '+r.name;go('form')}
+ else if(await ask('លុបកំណត់ត្រា '+r.name+'?')){RECS=RECS.filter(x=>x.id!==id);save('rx_recs',RECS);if(cur===id)cur=null;renderRecs()}});
+const dl=(name,text,type)=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove()}catch(e){toast('ទាញយកមិនបាន')}};
+$('#bCsv').onclick=()=>{const H=['កាលបរិច្ឆេទ','ឈ្មោះ','អាយុ','ភេទ','អាសយដ្ឋាន','លេខប័ណ្ណ','ទម្ងន់','កំពស់','ជីពចរ','ដង្ហើម','សម្ពាធឈាម','សីតុណ្ហភាព','ករណី','រោគសញ្ញា','រោគវិនិច្ឆ័យ','ថ្នាំ','ពិនិត្យលើកក្រោយ','ពេទ្យ'];
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=RECS.map(r=>[r.date,r.name,r.age,r.sex,r.addr,r.card,r.wt,r.ht,r.pulse,r.resp,r.bp,r.temp,r.case,r.sym,r.dx,(r.meds||[]).map(m=>m.n+(m.q?' x'+m.q:'')+(m.u?' ('+m.u+')':'')).join('; '),r.fu,r.doc].map(q).join(','));
+ dl('patients-'+today()+'.csv','﻿'+[H.map(q).join(','),...rows].join('\r\n'),'text/csv')};
+$('#bBak').onclick=()=>dl('rx-backup-'+today()+'.json',JSON.stringify({recs:RECS,dx:DX,med:MED}),'application/json');
+$('#fBak').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!(await ask('ស្តារទិន្នន័យពីឯកសារនេះ? ទិន្នន័យបច្ចុប្បន្ននឹងត្រូវជំនួស។')))return;RECS=j.recs||[];if(j.dx)DX=j.dx;if(j.med)MED=j.med;save('rx_recs',RECS);save('rx_dx',DX);save('rx_med',MED);fillLists();renderRecs();renderData();toast('បានស្តារ ✓')}catch(x){toast('ឯកសារមិនត្រឹមត្រូវ')}e.target.value=''};
+
+/* data lists */
+let K='dx';const L=()=>K==='dx'?DX:MED;
+const persist=()=>{save(K==='dx'?'rx_dx':'rx_med',L());fillLists()};
+const renderData=()=>{$('#dTitle').textContent=K==='dx'?'បញ្ជីរោគវិនិច្ឆ័យ':'បញ្ជីថ្នាំ';$('#l1').textContent=K==='dx'?'ឈ្មោះរោគវិនិច្ឆ័យ':'ឈ្មោះថ្នាំ (និងកម្រិត)';$('#l2').textContent=K==='dx'?'កូដ ICD-10 (បើមាន)':'របៀបប្រើលំនាំដើម';
+ const q=$('#dq').value.trim().toLowerCase(),A=L().filter(d=>!q||(d.n+' '+(d.c||'')).toLowerCase().includes(q));
+ $('#dNote').textContent=L().length+' មុខ'+(L().some(d=>d.s)?' · មានទិន្នន័យគំរូ — សូមនាំចូលបញ្ជីរបស់អ្នកខាងក្រោម':'');
+ $('#items').innerHTML=A.map(d=>`<div class="it"><div>${esc(d.n)}<small>${esc(d.c||'')}</small></div><button class="x" type="button" data-n="${esc(d.n)}" aria-label="លុប">×</button></div>`).join('')};
+$$('.tabs2 button').forEach(b=>b.onclick=()=>{K=b.dataset.k;$$('.tabs2 button').forEach(x=>x.classList.toggle('on',x===b));$('#dq').value='';renderData()});
+$('#dq').addEventListener('input',renderData);
+$('#bAdd').onclick=()=>{const n=$('#n1').value.trim();if(!n)return;const c=$('#n2').value.trim();const a=L(),i=a.findIndex(d=>d.n===n);if(i>-1)a[i]={n,c};else a.unshift({n,c});persist();$('#n1').value=$('#n2').value='';renderData();toast('បានបន្ថែម ✓')};
+$('#items').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=L(),i=a.findIndex(d=>d.n===b.dataset.n);if(i>-1){a.splice(i,1);persist();renderData()}});
+let pending=null;
+$('#fImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let rows;
+ if(/\.(xlsx|xls)$/i.test(f.name)){if(!window.XLSX){toast('កំពុងផ្ទុក… សូមព្យាយាមម្តងទៀត');return}const wb=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false})}
+ else rows=(await f.text()).split(/\r?\n/).map(l=>l.split(/\t|\||,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(s=>s.replace(/^"|"$/g,'')));
+ pending=rows.map(r=>({n:String(r[0]??'').trim(),c:String(r[1]??'').trim()})).filter(d=>d.n);
+ $('#paste').value=pending.map(d=>d.n+(d.c?' | '+d.c:'')).join('\n');toast('អានបាន '+pending.length+' បន្ទាត់ — ចុច បន្ថែម ឬ ជំនួស')}catch(x){toast('អានឯកសារមិនបាន')}e.target.value=''};
+const parsePaste=()=>$('#paste').value.split(/\r?\n/).map(l=>{const p=l.split(/\t|\|/);return{n:(p[0]||'').trim(),c:(p.slice(1).join(' ')||'').trim()}}).filter(d=>d.n);
+const imp=async rep=>{const P=parsePaste();if(!P.length){toast('គ្មានទិន្នន័យ');return}
+ if(rep&&!(await ask('ជំនួសបញ្ជី'+(K==='dx'?'រោគវិនិច្ឆ័យ':'ថ្នាំ')+'ទាំងមូលដោយ '+P.length+' មុខ?')))return;
+ let a=rep?[]:L().filter(d=>!d.s);const m=new Map(a.map(d=>[d.n,d]));P.forEach(d=>m.set(d.n,d));a=[...m.values()];
+ if(K==='dx')DX=a;else MED=a;persist();$('#paste').value='';renderData();toast('បាននាំចូល '+P.length+' មុខ ✓')};
+$('#bImpAdd').onclick=()=>imp(false);$('#bImpRep').onclick=()=>imp(true);
+
+/* nav */
+const go=v=>{$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo(0,0);if(v==='list')renderRecs();if(v==='data')renderData()};
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* install */
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').style.display='block'});
+$('#inst').onclick=async()=>{if(dp){dp.prompt();dp=null;$('#inst').style.display='none'}};
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone;
+if(ios){$('#inst').style.display='block';$('#inst').onclick=()=>ask('នៅលើ iPhone: ចុចប៊ូតុង Share (□↑) ក្នុង Safari រួចជ្រើស "Add to Home Screen"។')}
+try{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+fillLists();blank();renderRecs();
+}
+</script>
+</body>
+</html>
