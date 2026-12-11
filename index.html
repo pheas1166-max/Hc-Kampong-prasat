@@ -42,6 +42,7 @@ main{max-width:720px;margin:0 auto;padding:14px 12px}
 .g{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .full{grid-column:1/-1}
+.bpw{font-size:13px;color:var(--mut)}.bpi{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;margin-top:3px}.bpi input{width:100%;padding:8px 6px;text-align:center}.bpi b{color:var(--ink);font-size:18px}
 label.f{display:block;font-size:13px;color:var(--mut)}
 label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:3px}
 input[type=text],input[type=number],input[type=date],input[type=time],input[type=search],select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--fld)}
@@ -66,7 +67,12 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 <section class="view on" id="v-form">
 <style>
 .med{display:grid;grid-template-columns:minmax(0,1fr) 74px 40px;gap:6px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
-.med .use{grid-column:1/-1}
+.med .use{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.ub{min-height:44px;border-radius:10px;border:1px solid var(--blue);background:none;color:var(--blue);font-weight:700;padding:0 12px;cursor:pointer}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:10px;background:var(--fld);border:1px solid var(--line)}
+.chips button{min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);padding:4px 12px;font-size:14px;cursor:pointer}
+.chips button.m{border-color:var(--blue);color:var(--blue)}
+.chips .ch{width:100%;font-size:12px;color:var(--mut);margin:2px 0 -2px}
 .x{border:0;background:none;color:var(--red);font-size:22px;min-height:44px;cursor:pointer}
 .btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 16px;font-weight:700;cursor:pointer}
 .btn.p{background:var(--red);border-color:var(--red);color:#fff}
@@ -81,7 +87,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
   <label class="f">អាយុ<input type="text" data-f="age" inputmode="decimal" placeholder="ឆ្នាំ ឬ ខែ"></label>
   <div><div class="lbl">ភេទ</div><div class="row"><label class="chk"><input type="radio" name="sex" value="ស្រី">ស្រី</label><label class="chk"><input type="radio" name="sex" value="ប្រុស">ប្រុស</label></div></div>
   <div class="full"><label class="chk"><input type="checkbox" data-f="community">ចុះសហគមន៍</label></div>
-  <label class="f full">អាសយដ្ឋាន<input type="text" data-f="addr"></label>
+  <label class="f full">អាសយដ្ឋាន<input type="text" data-f="addr" list="addrList" autocomplete="off" placeholder="វាយឈ្មោះភូមិ ឬឃុំ…"></label>
   <label class="f">លេខប័ណ្ណសុខភាព<input type="text" data-f="card" inputmode="numeric"></label>
   <label class="f">កាលបរិច្ឆេទ<input type="date" data-f="date"></label>
   <label class="f">ទម្ងន់ <span class="unit">(kg)</span><input type="number" step="0.1" data-f="wt" inputmode="decimal"></label>
@@ -92,7 +98,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
  <div class="g g4">
   <label class="f">ជីពចរ <span class="unit">/នាទី</span><input type="number" data-f="pulse" inputmode="numeric"></label>
   <label class="f">ចង្វាក់ដង្ហើម <span class="unit">/នាទី</span><input type="number" data-f="resp" inputmode="numeric"></label>
-  <label class="f">សម្ពាធឈាម <span class="unit">mmHg</span><input type="text" data-f="bp" inputmode="numeric" placeholder="120/80"></label>
+  <div class="f bpw"><span>សម្ពាធឈាម <span class="unit">mmHg</span></span><div class="bpi"><input type="number" data-f="bps" inputmode="numeric" placeholder="120" aria-label="សម្ពាធខាងលើ"><b>/</b><input type="number" data-f="bpd" inputmode="numeric" placeholder="80" aria-label="សម្ពាធខាងក្រោម"></div></div>
   <label class="f">សីតុណ្ហភាព <span class="unit">°C</span><input type="number" step="0.1" data-f="temp" inputmode="decimal"></label>
  </div>
 </div>
@@ -137,7 +143,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 <div class="card"><h2>ថ្នាំព្យាបាល</h2>
  <div id="meds"></div>
  <button class="btn" type="button" id="addMed" style="width:100%">+ បន្ថែមថ្នាំ</button>
- <datalist id="medList"></datalist><datalist id="dxList"></datalist>
+ <datalist id="medList"></datalist><datalist id="addrList"></datalist><datalist id="dxList"></datalist>
 </div>
 <div class="card"><h2>ពិនិត្យលើកក្រោយ</h2>
  <div class="g">
@@ -175,7 +181,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .it small{color:var(--mut);display:block}
 .note{font-size:13px;color:var(--mut)}
 </style>
-<div class="tabs2"><button class="btn on" type="button" data-k="dx">រោគវិនិច្ឆ័យ</button><button class="btn" type="button" data-k="med">ថ្នាំ</button></div>
+<div class="tabs2"><button class="btn on" type="button" data-k="dx">រោគវិនិច្ឆ័យ</button><button class="btn" type="button" data-k="med">ថ្នាំ</button><button class="btn" type="button" data-k="use">របៀបប្រើ</button><button class="btn" type="button" data-k="addr">អាសយដ្ឋាន</button></div>
 <div class="card"><h2 id="dTitle"></h2>
  <div class="g"><label class="f full"><span id="l1">ឈ្មោះ</span><input type="text" id="n1"></label><label class="f full" id="w2"><span id="l2"></span><input type="text" id="n2"></label></div>
  <p><button class="btn p" type="button" id="bAdd" style="width:100%">+ បន្ថែម</button></p>
@@ -224,7 +230,7 @@ nav button.on{color:var(--red);font-weight:700}
 .sheet .pl>span{display:flex;align-items:baseline;gap:1mm}
 .sheet .pl .g1{flex:1}
 .sheet .d{color:var(--fill);flex:1;border-bottom:1px dotted #000;border-bottom-color:#000;min-width:6mm;padding:0 1mm;overflow:hidden;white-space:nowrap;font-weight:700;min-height:1.2em}
-.sheet .w6{flex:0 0 9mm}.sheet .w10{flex:0 0 12mm}.sheet .w17{flex:0 0 22mm}.sheet .w13{flex:0 0 14mm}.sheet .vs{font-size:8.7pt;gap:1.6mm}
+.sheet .w6{flex:0 0 9mm}.sheet .w10{flex:0 0 12mm}.sheet .w17{flex:0 0 22mm}.sheet .w13{flex:0 0 14mm}.sheet .vs{font-size:8.4pt;gap:1.2mm}.sheet .vs>span{flex:1 1 0;min-width:0;overflow:hidden}.sheet .vs>.vh{flex:none}.sheet .vs>.vb{flex-grow:1.35}.sheet .vs .d{min-width:5mm;text-align:center;padding:0 .5mm}
 .sheet{--fill:#0d2a9c}
 .sheet .bx{color:var(--fill);display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #000;border-color:#000;vertical-align:-.4mm;text-align:center;font:700 8pt/3mm sans-serif;margin:0 .6mm}
 .sheet table.pt{width:100%;border-collapse:collapse;margin-top:2mm;table-layout:fixed}
@@ -287,20 +293,34 @@ if(!DX||!DX.length||DX.every(x=>x.s))DX=DEF_DX.map(([n,c])=>({n,c}));
 if(!MED||!MED.length||MED.every(x=>x.s))MED=DEF_MED.map(n=>({n,c:''}));
 let RECS=load('rx_recs',[]),cur=null;
 
-const fillLists=()=>{$('#dxList').innerHTML=DX.map(d=>`<option value="${esc(d.n)}" label="${esc(d.c||'')}"></option>`).join('');$('#medList').innerHTML=MED.map(d=>`<option value="${esc(d.n)}">${esc(d.c||'')}</option>`).join('')};
+const fillLists=()=>{if(typeof ADDR!=='undefined')$('#addrList').innerHTML=ADDR.map(d=>`<option value="${esc(d.n)}"></option>`).join('');$('#dxList').innerHTML=DX.map(d=>`<option value="${esc(d.n)}" label="${esc(d.c||'')}"></option>`).join('');$('#medList').innerHTML=MED.map(d=>`<option value="${esc(d.n)}">${esc(d.c||'')}</option>`).join('')};
 
 /* medicines rows */
-const medRow=(m={})=>{const d=document.createElement('div');d.className='med';d.innerHTML=`<input type="text" class="mn" list="medList" placeholder="វាយឈ្មោះថ្នាំ…" autocomplete="off"><input type="text" class="mq" placeholder="ចំនួន" inputmode="numeric"><button class="x" type="button" aria-label="លុប">×</button><input type="text" class="use mu" placeholder="របៀបប្រើ">`;
- d.querySelector('.mn').value=m.n||'';d.querySelector('.mq').value=m.q||'';d.querySelector('.mu').value=m.u||'';
- d.querySelector('.mn').addEventListener('change',e=>{const f=MED.find(x=>x.n===e.target.value);if(f&&f.c&&!d.querySelector('.mu').value)d.querySelector('.mu').value=f.c});
+const DEF_USE=['1គ្រាប់ x 1ដង/ថ្ងៃ','1គ្រាប់ x 2ដង/ថ្ងៃ','1គ្រាប់ x 3ដង/ថ្ងៃ','2គ្រាប់ x 2ដង/ថ្ងៃ','2គ្រាប់ x 3ដង/ថ្ងៃ','½គ្រាប់ x 2ដង/ថ្ងៃ','1គ្រាប់ ពេលយប់មុនគេង','1គ្រាប់ ពេលឈឺ ឬក្តៅខ្លួន (៦ម៉ោងម្តង)','5ml x 3ដង/ថ្ងៃ','2.5ml x 3ដង/ថ្ងៃ','1កញ្ចប់ លាយទឹកស្អាត ផឹកបន្តិចម្តងៗ','លាបលើស្បែក 2ដង/ថ្ងៃ','ចាក់ 1ដង'];
+const MODS=['មុនបាយ','ក្រោយបាយ','x 3ថ្ងៃ','x 5ថ្ងៃ','x 7ថ្ងៃ','x 10ថ្ងៃ'];
+const DEF_ADDR=["ភូមិតាហ៊ុយ ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិតាប៉ើ ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិក្រាំងក្រូច ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិទឹកវឹល ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិឈើទាល ឃុំឫស្សីស្រុក ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិរកាដុះ ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិពងទឹក ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិជ្រៃឧត្តម ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិក្រាំងតាយ៉ង ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិព្រៃមាន់ ឃុំឫស្សីស្រុក ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិក្រាំងព្រៃផ្ដៅ ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិស្វាយចេក ឃុំឫស្សីស្រុក ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិពោធិខ្ពស់ ឃុំឫស្សីស្រុក ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិកំពង់ប្រាសាទ ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង"];
+let ADDR=load('rx_addrv',0)<2?null:load('rx_addr',null);save('rx_addrv',2);if(!ADDR||!ADDR.length)ADDR=DEF_ADDR.map(n=>({n,c:''}));
+let USE=load('rx_use',null);if(!USE||!USE.length)USE=DEF_USE.map(n=>({n,c:''}));
+let LAST=load('rx_lastuse',{});
+const medRow=(m={})=>{const d=document.createElement('div');d.className='med';d.innerHTML=`<input type="text" class="mn" list="medList" placeholder="វាយឈ្មោះថ្នាំ…" autocomplete="off"><input type="text" class="mq" placeholder="ចំនួន" inputmode="numeric"><button class="x" type="button" aria-label="លុប">×</button><div class="use"><input type="text" class="mu" placeholder="របៀបប្រើ"><button class="ub" type="button">របៀបប្រើ ▾</button></div>`;
+ const mu=d.querySelector('.mu');
+ d.querySelector('.mn').value=m.n||'';d.querySelector('.mq').value=m.q||'';mu.value=m.u||'';
+ d.querySelector('.mn').addEventListener('change',e=>{const n=e.target.value.trim();const f=MED.find(x=>x.n===n);const u=(f&&f.c)||LAST[n];if(u&&!mu.value)mu.value=u});
+ d.querySelector('.ub').onclick=()=>{const o=d.querySelector('.chips');if(o){o.remove();return}$$('#meds .chips').forEach(x=>x.remove());
+  const c=document.createElement('div');c.className='chips';
+  c.innerHTML='<div class="ch">ជ្រើសរបៀបប្រើ</div>'+USE.map(u=>`<button type="button" data-u="${esc(u.n)}">${esc(u.n)}</button>`).join('')+'<div class="ch">បន្ថែម</div>'+MODS.map(u=>`<button type="button" class="m" data-a="${esc(u)}">+ ${esc(u)}</button>`).join('');
+  c.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u){mu.value=b.dataset.u}else if(b.dataset.a&&!mu.value.includes(b.dataset.a)){mu.value=(mu.value+' '+b.dataset.a).trim()}if(b.dataset.u)c.querySelector('.ch:nth-of-type(2)')?.scrollIntoView({block:'nearest'})};
+  d.append(c)};
  d.querySelector('.x').onclick=()=>d.remove();$('#meds').append(d);return d};
 $('#addMed').onclick=()=>medRow().querySelector('.mn').focus();
 
 /* form io */
 const RADIOS=['sex','case','imci','wfa','wfh','refL','called'];
 const getForm=()=>{const o={};$$('[data-f]').forEach(e=>o[e.dataset.f]=e.type==='checkbox'?e.checked:e.value.trim());RADIOS.forEach(n=>{const r=$(`input[name="${n}"]:checked`);o[n]=r?r.value:''});
+ o.bp=o.bps||o.bpd?(o.bps||'')+'/'+(o.bpd||''):'';
  o.meds=$$('#meds .med').map(d=>({n:d.querySelector('.mn').value.trim(),q:d.querySelector('.mq').value.trim(),u:d.querySelector('.mu').value.trim()})).filter(m=>m.n);return o};
-const setForm=o=>{$$('[data-f]').forEach(e=>{const v=o[e.dataset.f];if(e.type==='checkbox')e.checked=!!v;else e.value=v??''});RADIOS.forEach(n=>$$(`input[name="${n}"]`).forEach(r=>r.checked=r.value===o[n]));
+const setForm=o=>{if(o.bp&&!o.bps&&!o.bpd){const p=String(o.bp).split(/[\/\s-]+/);o={...o,bps:p[0]||'',bpd:p[1]||''}}
+ $$('[data-f]').forEach(e=>{const v=o[e.dataset.f];if(e.type==='checkbox')e.checked=!!v;else e.value=v??''});RADIOS.forEach(n=>$$(`input[name="${n}"]`).forEach(r=>r.checked=r.value===o[n]));
  $('#meds').innerHTML='';(o.meds&&o.meds.length?o.meds:[{}]).forEach(medRow);syncTog()};
 const syncTog=()=>$$('[data-tog]').forEach(c=>$('#'+c.dataset.tog).classList.toggle('hide',!c.checked));
 $$('[data-tog]').forEach(c=>c.addEventListener('change',syncTog));
@@ -310,6 +330,7 @@ const blank=()=>{cur=null;setForm({date:today(),doc:doc0()});$('#editing').textC
 $('#bNew').onclick=async()=>{if(getForm().name&&!(await ask('ចាប់ផ្តើមទម្រង់ថ្មី? ព័ត៌មានដែលមិនទាន់រក្សាទុកនឹងបាត់។')))return;blank();scrollTo(0,0)};
 const doSave=()=>{const o=getForm();if(!o.name){toast('សូមបញ្ចូលឈ្មោះអ្នកជំងឺ');$('[data-f=name]').focus();return null}
  if(o.doc)save('rx_doc',o.doc);
+ o.meds.forEach(m=>{if(m.n&&m.u)LAST[m.n]=m.u});save('rx_lastuse',LAST);
  if(cur){const i=RECS.findIndex(r=>r.id===cur);o.id=cur;o.ts=RECS[i]?.ts||Date.now();if(i>-1)RECS[i]=o;else RECS.unshift(o)}else{o.id='r'+Date.now();o.ts=Date.now();RECS.unshift(o);cur=o.id}
  save('rx_recs',RECS);$('#editing').textContent='កំពុងកែ: '+o.name;renderRecs();return o};
 $('#bSave').onclick=()=>{if(doSave())toast('បានរក្សាទុក ✓')};
@@ -345,7 +366,7 @@ const copyHTML=(o,tag)=>{const M=o.meds||[];
  <div class="pl"><span class="g1">ឈ្មោះអ្នកជំងឺ:${D(o.name)}</span><span>អាយុ:${D(o.age,'w10')}</span><span>ភេទ: ស្រី${rb(o,'sex','ស្រី')} ប្រុស${rb(o,'sex','ប្រុស')}</span><span>ចុះសហគមន៍${bx(o.community)}</span></div>
  <div class="pl"><span class="g1">អាសយដ្ឋាន:${D(o.addr)}</span></div>
  <div class="pl"><span class="g1">លេខប័ណ្ណសុខភាព:${D(o.card)}</span><span>កាលបរិច្ឆេទ:${D(kmDate(o.date),'w17')}</span><span>ទម្ងន់:${D(o.wt,'w6')}</span><span>កំពស់:${D(o.ht,'w6')}</span></div>
- <div class="pl vs"><span>សញ្ញាជីវិត: ជីពចរ${D(o.pulse,'w6')}/នាទី</span><span>ចង្វាក់ដង្ហើម${D(o.resp,'w6')}/នាទី</span><span>សម្ពាធឈាម${D(o.bp,'w13')}mmHg</span><span>សីតុណ្ហភាព${D(o.temp,'w6')}°C</span></div>
+ <div class="pl vs"><span class="vh">សញ្ញាជីវិត:</span><span>ជីពចរ${D(o.pulse)}/នាទី</span><span>ចង្វាក់ដង្ហើម${D(o.resp)}/នាទី</span><span class="vb">សម្ពាធឈាម${D(o.bp)}mmHg</span><span>សីតុណ្ហភាព${D(o.temp)}°C</span></div>
  <table class="pt"><colgroup><col style="width:28mm"><col style="width:23mm"><col></colgroup>
  <tr><td rowspan="4" style="vertical-align:middle;text-align:center">ផ្នែកពិគ្រោះជំងឺក្រៅ<br>${bx(o.opd)}</td><td rowspan="2">ករណី:${rb(o,'case','ចាស់')}ចាស់<br>${rb(o,'case','ថ្មី')}ថ្មី</td><td><div class="ln">រោគសញ្ញា:${D(o.sym)}</div></td></tr>
  <tr><td><div class="ln">រោគវិនិច្ឆ័យ:${D(o.dx)}</div></td></tr>
@@ -390,9 +411,9 @@ $('#bBak').onclick=()=>dl('rx-backup-'+today()+'.json',JSON.stringify({recs:RECS
 $('#fBak').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!(await ask('ស្តារទិន្នន័យពីឯកសារនេះ? ទិន្នន័យបច្ចុប្បន្ននឹងត្រូវជំនួស។')))return;RECS=j.recs||[];if(j.dx)DX=j.dx;if(j.med)MED=j.med;save('rx_recs',RECS);save('rx_dx',DX);save('rx_med',MED);fillLists();renderRecs();renderData();toast('បានស្តារ ✓')}catch(x){toast('ឯកសារមិនត្រឹមត្រូវ')}e.target.value=''};
 
 /* data lists */
-let K='dx';const L=()=>K==='dx'?DX:MED;
-const persist=()=>{save(K==='dx'?'rx_dx':'rx_med',L());fillLists()};
-const renderData=()=>{$('#dTitle').textContent=K==='dx'?'បញ្ជីរោគវិនិច្ឆ័យ':'បញ្ជីថ្នាំ';$('#l1').textContent=K==='dx'?'ឈ្មោះរោគវិនិច្ឆ័យ':'ឈ្មោះថ្នាំ (និងកម្រិត)';$('#l2').textContent=K==='dx'?'កូដ ICD-10 (បើមាន)':'របៀបប្រើលំនាំដើម';
+let K='dx';const L=()=>K==='dx'?DX:K==='med'?MED:K==='addr'?ADDR:USE;
+const persist=()=>{save(K==='dx'?'rx_dx':K==='med'?'rx_med':K==='addr'?'rx_addr':'rx_use',L());fillLists()};
+const renderData=()=>{$('#dTitle').textContent=K==='dx'?'បញ្ជីរោគវិនិច្ឆ័យ':K==='med'?'បញ្ជីថ្នាំ':K==='addr'?'បញ្ជីអាសយដ្ឋាន':'របៀបប្រើថ្នាំ (សម្រាប់ចុចជ្រើស)';$('#l1').textContent=K==='dx'?'ឈ្មោះរោគវិនិច្ឆ័យ':K==='med'?'ឈ្មោះថ្នាំ (និងកម្រិត)':K==='addr'?'អាសយដ្ឋាន (ភូមិ ឃុំ ស្រុក ខេត្ត)':'របៀបប្រើ';$('#w2').classList.toggle('hide',K==='use'||K==='addr');$('#l2').textContent=K==='dx'?'កូដ ICD-10 (បើមាន)':'របៀបប្រើលំនាំដើម';
  const q=$('#dq').value.trim().toLowerCase(),A=L().filter(d=>!q||(d.n+' '+(d.c||'')).toLowerCase().includes(q));
  $('#dNote').textContent=L().length+' មុខ'+(L().some(d=>d.s)?' · មានទិន្នន័យគំរូ — សូមនាំចូលបញ្ជីរបស់អ្នកខាងក្រោម':'');
  $('#items').innerHTML=A.map(d=>`<div class="it"><div>${esc(d.n)}<small>${esc(d.c||'')}</small></div><button class="x" type="button" data-n="${esc(d.n)}" aria-label="លុប">×</button></div>`).join('')};
@@ -408,9 +429,9 @@ $('#fImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let row
  $('#paste').value=pending.map(d=>d.n+(d.c?' | '+d.c:'')).join('\n');toast('អានបាន '+pending.length+' បន្ទាត់ — ចុច បន្ថែម ឬ ជំនួស')}catch(x){toast('អានឯកសារមិនបាន')}e.target.value=''};
 const parsePaste=()=>$('#paste').value.split(/\r?\n/).map(l=>{const p=l.split(/\t|\|/);return{n:(p[0]||'').trim(),c:(p.slice(1).join(' ')||'').trim()}}).filter(d=>d.n);
 const imp=async rep=>{const P=parsePaste();if(!P.length){toast('គ្មានទិន្នន័យ');return}
- if(rep&&!(await ask('ជំនួសបញ្ជី'+(K==='dx'?'រោគវិនិច្ឆ័យ':'ថ្នាំ')+'ទាំងមូលដោយ '+P.length+' មុខ?')))return;
+ if(rep&&!(await ask('ជំនួសបញ្ជី'+(K==='dx'?'រោគវិនិច្ឆ័យ':K==='med'?'ថ្នាំ':K==='addr'?'អាសយដ្ឋាន':'របៀបប្រើ')+'ទាំងមូលដោយ '+P.length+' មុខ?')))return;
  let a=rep?[]:L().filter(d=>!d.s);const m=new Map(a.map(d=>[d.n,d]));P.forEach(d=>m.set(d.n,d));a=[...m.values()];
- if(K==='dx')DX=a;else MED=a;persist();$('#paste').value='';renderData();toast('បាននាំចូល '+P.length+' មុខ ✓')};
+ if(K==='dx')DX=a;else if(K==='med')MED=a;else if(K==='addr')ADDR=a;else USE=a;persist();$('#paste').value='';renderData();toast('បាននាំចូល '+P.length+' មុខ ✓')};
 $('#bImpAdd').onclick=()=>imp(false);$('#bImpRep').onclick=()=>imp(true);
 
 /* nav */
