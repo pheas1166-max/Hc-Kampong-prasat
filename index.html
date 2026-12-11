@@ -208,19 +208,25 @@ nav button.on{color:var(--red);font-weight:700}
 #printImg{display:none}
 #busy{position:fixed;inset:0;z-index:11;background:#000a;color:#fff;display:none;place-items:center;font-size:17px;text-align:center;padding:20px}
 #busy.on{display:grid}
-.sheet{width:297mm;height:210mm;padding:6mm;background:#fff;color:#000;display:flex;box-sizing:border-box}
-.sheet .cp{width:138mm;height:198mm;flex:none;display:flex;flex-direction:column;font:9.6pt/1.45 Battambang,sans-serif;color:#000;overflow:hidden;position:relative}
+#ready{position:fixed;inset:0;z-index:11;background:#000c;display:none;place-items:center;padding:calc(14px + env(safe-area-inset-top)) 14px 14px;overflow:auto}
+#ready.on{display:grid}
+.rdb{background:var(--card);border-radius:16px;padding:16px;width:100%;max-width:560px;display:grid;gap:10px}
+.rdt{margin:0;font-weight:700;color:var(--blue)}.rdn{margin:0;font-size:13px;color:var(--mut)}
+#rdImg{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
+.sheet{width:297mm;height:210mm;padding:6mm;background:#fff;color:#0d2a9c;display:flex;box-sizing:border-box}
+.sheet .cp{width:138mm;height:198mm;flex:none;display:flex;flex-direction:column;font:9.6pt/1.45 Battambang,sans-serif;color:var(--fill);overflow:hidden;position:relative}
 .sheet .cut{width:9mm;flex:none;display:flex;justify-content:center}.sheet .cut::before{content:"";border-left:1px dashed #888}
 .sheet .tag{position:absolute;bottom:1mm;right:0;font-size:8pt;border:1px solid #000;border-radius:2mm;padding:0 2mm}
 .sheet .ph{display:grid;grid-template-columns:17mm 1fr 17mm;align-items:center;text-align:center;margin-bottom:2mm}
 .sheet .ph img{width:17mm;height:17mm}
-.sheet .ph h1{font:15pt/1.5 Moul,serif;margin:0;color:#000}.sheet .ph h2{font:10.5pt/1.5 Moul,serif;margin:0}
+.sheet .ph h1{font:15pt/1.5 Moul,serif;margin:0;color:var(--fill)}.sheet .ph h2{font:10.5pt/1.5 Moul,serif;margin:0}
 .sheet .pl{display:flex;gap:2.5mm;margin:.6mm 0;white-space:nowrap;align-items:baseline}
 .sheet .pl>span{display:flex;align-items:baseline;gap:1mm}
 .sheet .pl .g1{flex:1}
-.sheet .d{flex:1;border-bottom:1px dotted #000;min-width:6mm;padding:0 1mm;overflow:hidden;white-space:nowrap;font-weight:700;min-height:1.2em}
+.sheet .d{color:var(--fill);flex:1;border-bottom:1px dotted #000;border-bottom-color:#000;min-width:6mm;padding:0 1mm;overflow:hidden;white-space:nowrap;font-weight:700;min-height:1.2em}
 .sheet .w6{flex:0 0 9mm}.sheet .w10{flex:0 0 12mm}.sheet .w17{flex:0 0 22mm}.sheet .w13{flex:0 0 14mm}.sheet .vs{font-size:8.7pt;gap:1.6mm}
-.sheet .bx{display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #000;vertical-align:-.4mm;text-align:center;font:700 8pt/3mm sans-serif;margin:0 .6mm}
+.sheet{--fill:#0d2a9c}
+.sheet .bx{color:var(--fill);display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #000;border-color:#000;vertical-align:-.4mm;text-align:center;font:700 8pt/3mm sans-serif;margin:0 .6mm}
 .sheet table.pt{width:100%;border-collapse:collapse;margin-top:2mm;table-layout:fixed}
 .sheet .pt td{border:1px solid #000;padding:.8mm 1.6mm;vertical-align:top}
 .sheet .pt .gr td{background:#e6e6e6;border-width:1.6px}
@@ -229,12 +235,13 @@ nav button.on{color:var(--red);font-weight:700}
 .sheet .rx>div:first-child{border-right:1px solid #000;display:grid;place-items:center}
 .sheet .rxl{padding:0 2mm;overflow:hidden;display:grid;align-content:start;column-gap:3mm}
 .sheet .rxl.many{grid-template-columns:1fr 1fr;font-size:8.6pt}
-.sheet .rxl div{height:6.9mm;line-height:6.6mm;border-bottom:1px solid #000;white-space:nowrap;overflow:hidden}
+.sheet .rxl div{color:var(--fill);height:6.9mm;line-height:6.6mm;border-bottom:1px solid #000;border-bottom-color:#000;white-space:nowrap;overflow:hidden}
 .sheet .fu{border:1px solid #000;border-top:0;padding:1mm 1.6mm;display:flex;gap:2mm;align-items:baseline;white-space:nowrap}
 .sheet .sg{margin-top:2mm;padding-left:2mm}
 @media print{
  html,body{background:#fff!important;padding:0!important;margin:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  body>*{display:none!important}
+ #ready{display:none!important}
  #printImg{display:block!important;margin:0 auto;page-break-after:avoid;break-after:avoid}
 }
 </style>
@@ -247,6 +254,13 @@ nav button.on{color:var(--red);font-weight:700}
 <div id="dlg"><div><p id="dMsg"></p><div class="row" style="gap:8px;justify-content:flex-end"><button class="btn" type="button" id="dNo">បោះបង់</button><button class="btn p" type="button" id="dYes">យល់ព្រម</button></div></div></div>
 <div id="printArea"></div>
 <img id="printImg" alt="">
+<div id="ready"><div class="rdb">
+ <p class="rdt">វេជ្ជបញ្ជារួចរាល់ — A4 ផ្ដេក ២ច្បាប់</p>
+ <img id="rdImg" alt="រូបវេជ្ជបញ្ជាសម្រាប់បោះពុម្ព">
+ <button class="btn p" type="button" id="rdPrint">បោះពុម្ព</button>
+ <button class="btn b" type="button" id="rdShare">ចែករំលែក PDF → Print</button>
+ <p class="rdn">បើប៊ូតុងបោះពុម្ពមិនដំណើរការ ចុច "ចែករំលែក PDF" រួចជ្រើស <b>Print</b> ក្នុងបញ្ជី Share។</p>
+ <button class="btn" type="button" id="rdClose">បិទ</button></div></div>
 <div id="busy"><div>កំពុងរៀបចំវេជ្ជបញ្ជាសម្រាប់បោះពុម្ព…</div></div>
 <style id="pageCss">@page{size:A4 landscape;margin:0}#printImg{width:295mm;height:208mm}</style>
 
@@ -299,16 +313,27 @@ const doSave=()=>{const o=getForm();if(!o.name){toast('សូមបញ្ចូ�
  if(cur){const i=RECS.findIndex(r=>r.id===cur);o.id=cur;o.ts=RECS[i]?.ts||Date.now();if(i>-1)RECS[i]=o;else RECS.unshift(o)}else{o.id='r'+Date.now();o.ts=Date.now();RECS.unshift(o);cur=o.id}
  save('rx_recs',RECS);$('#editing').textContent='កំពុងកែ: '+o.name;renderRecs();return o};
 $('#bSave').onclick=()=>{if(doSave())toast('បានរក្សាទុក ✓')};
+const setPage=c=>{$('#pageCss').textContent=c.width>c.height?'@page{size:A4 landscape;margin:0}#printImg{width:295mm;height:208mm}':'@page{size:A4 portrait;margin:0}#printImg{width:208mm;height:295mm}'};
 $('#bPrint').onclick=async()=>{const o=doSave();if(!o)return;buildPrint(o);
  if(!window.html2canvas){toast('កំពុងផ្ទុកកម្មវិធីបោះពុម្ព… សូមភ្ជាប់អ៊ីនធឺណិត ហើយចុចម្តងទៀត');return}
  $('#busy').classList.add('on');let c;
  try{c=await renderSheet()}catch(e){$('#busy').classList.remove('on');toast('រៀបចំការបោះពុម្ពមិនបាន');return}
- $('#pageCss').textContent=c.width>c.height?'@page{size:A4 landscape;margin:0}#printImg{width:295mm;height:208mm}':'@page{size:A4 portrait;margin:0}#printImg{width:208mm;height:295mm}';
- const img=$('#printImg');img.src=c.toDataURL('image/png');try{await img.decode()}catch(e){}
+ const pc=isIOS?rotate(c):c;setPage(pc);
+ const img=$('#printImg');img.src=pc.toDataURL('image/png');try{await img.decode()}catch(e){}
  $('#busy').classList.remove('on');
+ if(isIOS){openReady(c,o);return}
  let ok=typeof window.print==='function';
  if(ok){try{window.print()}catch(e){ok=false}}
  if(!ok){try{savePdf(c,o);toast('បានរក្សាទុកជា PDF — បើកឯកសារនោះដើម្បីបោះពុម្ព')}catch(e){toast('ការបោះពុម្ពមិនដំណើរការនៅទីនេះទេ')}}};
+/* iPhone/iPad: Safari & Chrome only print from a direct tap, so show a ready sheet with tap-to-print / share-PDF */
+let RC=null,RO=null;
+const openReady=(c,o)=>{RC=c;RO=o;$('#rdImg').src=c.toDataURL('image/jpeg',.8);$('#ready').classList.add('on')};
+$('#rdClose').onclick=()=>$('#ready').classList.remove('on');
+$('#rdPrint').onclick=()=>{try{window.print()}catch(e){toast('សូមប្រើប៊ូតុង "ចែករំលែក PDF"')}};
+$('#rdShare').onclick=async()=>{if(!RC)return;let f;
+ try{f=new File([makePdf(RC).output('blob')],pdfName(RO),{type:'application/pdf'})}catch(e){toast('បង្កើត PDF មិនបាន');return}
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'វេជ្ជបញ្ជា'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{const u=URL.createObjectURL(f);location.href=u}catch(e){toast('សូមចុចឱ្យយូរលើរូប → Share → Print')}};
 
 /* print */
 const bx=v=>`<span class="bx">${v?'✓':''}</span>`,rb=(o,k,v)=>bx(o[k]===v);
@@ -341,10 +366,11 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==
 const renderSheet=async()=>{
  try{await Promise.all([document.fonts.load('16px Battambang','ក'),document.fonts.load('700 16px Battambang','ក'),document.fonts.load('16px Moul','ក')]);await document.fonts.ready}catch(e){}
  const el=$('#printArea .sheet');const c=await html2canvas(el,{scale:2.6,backgroundColor:'#fff',useCORS:true,logging:false,width:el.offsetWidth,height:el.offsetHeight});
- if(!isIOS)return c;
- const r=document.createElement('canvas');r.width=c.height;r.height=c.width;const g=r.getContext('2d');g.translate(r.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return r};
-const savePdf=(c,o)=>{const{jsPDF}=window.jspdf;const land=c.width>c.height;const pdf=new jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:'a4'});
- pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,land?297:210,land?210:297);pdf.save('vechabanhchea-'+(o.name||'').replace(/\s+/g,'_')+'-'+(o.date||today())+'.pdf')};
+ return c};
+const rotate=c=>{const r=document.createElement('canvas');r.width=c.height;r.height=c.width;const g=r.getContext('2d');g.translate(r.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return r};
+const pdfName=o=>'vechabanhchea-'+(o.name||'').replace(/\s+/g,'_')+'-'+(o.date||today())+'.pdf';
+const makePdf=c=>{const{jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,297,210);return pdf};
+const savePdf=(c,o)=>makePdf(c).save(pdfName(o));
 
 /* records */
 const renderRecs=()=>{const q=$('#q').value.trim().toLowerCase();const L=RECS.filter(r=>!q||[r.name,r.card,r.dx].join(' ').toLowerCase().includes(q));
