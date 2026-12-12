@@ -219,30 +219,30 @@ nav button.on{color:var(--red);font-weight:700}
 .rdb{background:var(--card);border-radius:16px;padding:16px;width:100%;max-width:560px;display:grid;gap:10px}
 .rdt{margin:0;font-weight:700;color:var(--blue)}.rdn{margin:0;font-size:13px;color:var(--mut)}
 #rdImg{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
-.sheet{width:297mm;height:210mm;padding:6mm;background:#fff;color:#0d2a9c;display:flex;box-sizing:border-box}
+.sheet{width:297mm;height:210mm;padding:6mm;background:#fff;color:#0026c9;display:flex;box-sizing:border-box}
 .sheet .cp{width:138mm;height:198mm;flex:none;display:flex;flex-direction:column;font:9.6pt/1.45 Battambang,sans-serif;color:var(--fill);overflow:hidden;position:relative}
 .sheet .cut{width:9mm;flex:none;display:flex;justify-content:center}.sheet .cut::before{content:"";border-left:1px dashed #888}
-.sheet .tag{position:absolute;bottom:1mm;right:0;font-size:8pt;border:1px solid #000;border-radius:2mm;padding:0 2mm}
+.sheet .tag{position:absolute;bottom:1mm;right:0;font-size:8pt;border:.8px solid var(--ln);border-radius:2mm;padding:0 2mm}
 .sheet .ph{display:grid;grid-template-columns:17mm 1fr 17mm;align-items:center;text-align:center;margin-bottom:2mm}
 .sheet .ph img{width:17mm;height:17mm}
 .sheet .ph h1{font:15pt/1.5 Moul,serif;margin:0;color:var(--fill)}.sheet .ph h2{font:10.5pt/1.5 Moul,serif;margin:0}
 .sheet .pl{display:flex;gap:2.5mm;margin:.6mm 0;white-space:nowrap;align-items:baseline}
 .sheet .pl>span{display:flex;align-items:baseline;gap:1mm}
 .sheet .pl .g1{flex:1}
-.sheet .d{color:var(--fill);flex:1;border-bottom:1px dotted #000;border-bottom-color:#000;min-width:6mm;padding:0 1mm;overflow:hidden;white-space:nowrap;font-weight:700;min-height:1.2em}
-.sheet .w6{flex:0 0 9mm}.sheet .w10{flex:0 0 12mm}.sheet .w17{flex:0 0 22mm}.sheet .w13{flex:0 0 14mm}.sheet .vs{font-size:8.4pt;gap:1.2mm}.sheet .vs>span{flex:1 1 0;min-width:0;overflow:hidden}.sheet .vs>.vh{flex:none}.sheet .vs>.vb{flex-grow:1.35}.sheet .vs .d{min-width:5mm;text-align:center;padding:0 .5mm}
-.sheet{--fill:#0d2a9c}
-.sheet .bx{color:var(--fill);display:inline-block;width:3.2mm;height:3.2mm;border:1px solid #000;border-color:#000;vertical-align:-.4mm;text-align:center;font:700 8pt/3mm sans-serif;margin:0 .6mm}
+.sheet .d{color:var(--fill);flex:1;border-bottom:.8px dotted var(--ln);min-width:6mm;padding:0 1mm;overflow:hidden;white-space:nowrap;font-weight:700;min-height:1.2em}
+.sheet .w6{flex:0 0 9mm}.sheet .w10{flex:0 0 12mm}.sheet .w17{flex:0 0 22mm}.sheet .w13{flex:0 0 14mm}.sheet .vs{font-size:9pt;gap:2mm}.sheet .vs .g2{flex:1 1 0;min-width:0;display:flex;align-items:baseline;gap:1mm}.sheet .vs>span{flex:1 1 0;min-width:0;overflow:hidden}.sheet .vs>.vh{flex:none}.sheet .vs>.vb{flex-grow:1.35}.sheet .vs .d{min-width:5mm;text-align:center;padding:0 .5mm}
+.sheet{--fill:#0026c9;--ln:#5a74d8}
+.sheet .bx{color:var(--fill);display:inline-block;width:3.2mm;height:3.2mm;border:.8px solid var(--ln);vertical-align:-.4mm;text-align:center;font:700 8pt/3mm sans-serif;margin:0 .6mm}
 .sheet table.pt{width:100%;border-collapse:collapse;margin-top:2mm;table-layout:fixed}
-.sheet .pt td{border:1px solid #000;padding:.8mm 1.6mm;vertical-align:top}
-.sheet .pt .gr td{background:#e6e6e6;border-width:1.6px}
+.sheet .pt td{border:.8px solid var(--ln);padding:.8mm 1.6mm;vertical-align:top}
+.sheet .pt .gr td{background:#eef1fb}
 .sheet .ln{display:flex;gap:1mm;align-items:baseline}
-.sheet .rx{flex:1;border:1px solid #000;border-top:0;display:grid;grid-template-columns:28mm 1fr;min-height:0}
-.sheet .rx>div:first-child{border-right:1px solid #000;display:grid;place-items:center}
+.sheet .rx{flex:1;border:.8px solid var(--ln);border-top:0;display:grid;grid-template-columns:28mm 1fr;min-height:0}
+.sheet .rx>div:first-child{border-right:.8px solid var(--ln);display:grid;place-items:center}
 .sheet .rxl{padding:0 2mm;overflow:hidden;display:grid;align-content:start;column-gap:3mm}
 .sheet .rxl.many{grid-template-columns:1fr 1fr;font-size:8.6pt}
-.sheet .rxl div{color:var(--fill);height:6.9mm;line-height:6.6mm;border-bottom:1px solid #000;border-bottom-color:#000;white-space:nowrap;overflow:hidden}
-.sheet .fu{border:1px solid #000;border-top:0;padding:1mm 1.6mm;display:flex;gap:2mm;align-items:baseline;white-space:nowrap}
+.sheet .rxl div{color:var(--fill);height:6.9mm;line-height:6.6mm;border-bottom:.8px solid var(--ln);white-space:nowrap;overflow:hidden}
+.sheet .fu{border:.8px solid var(--ln);border-top:0;padding:1mm 1.6mm;display:flex;gap:2mm;align-items:baseline;white-space:nowrap}
 .sheet .sg{margin-top:2mm;padding-left:2mm}
 @media print{
  html,body{background:#fff!important;padding:0!important;margin:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -298,8 +298,8 @@ const fillLists=()=>{if(typeof ADDR!=='undefined')$('#addrList').innerHTML=ADDR.
 /* medicines rows */
 const DEF_USE=['1គ្រាប់ x 1ដង/ថ្ងៃ','1គ្រាប់ x 2ដង/ថ្ងៃ','1គ្រាប់ x 3ដង/ថ្ងៃ','2គ្រាប់ x 2ដង/ថ្ងៃ','2គ្រាប់ x 3ដង/ថ្ងៃ','½គ្រាប់ x 2ដង/ថ្ងៃ','1គ្រាប់ ពេលយប់មុនគេង','1គ្រាប់ ពេលឈឺ ឬក្តៅខ្លួន (៦ម៉ោងម្តង)','5ml x 3ដង/ថ្ងៃ','2.5ml x 3ដង/ថ្ងៃ','1កញ្ចប់ លាយទឹកស្អាត ផឹកបន្តិចម្តងៗ','លាបលើស្បែក 2ដង/ថ្ងៃ','ចាក់ 1ដង'];
 const MODS=['មុនបាយ','ក្រោយបាយ','x 3ថ្ងៃ','x 5ថ្ងៃ','x 7ថ្ងៃ','x 10ថ្ងៃ'];
-const DEF_ADDR=["ភូមិតាហ៊ុយ ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិតាប៉ើ ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិក្រាំងក្រូច ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិទឹកវឹល ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិឈើទាល ឃុំឫស្សីស្រុក ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិរកាដុះ ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិពងទឹក ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិជ្រៃឧត្តម ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិក្រាំងតាយ៉ង ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិព្រៃមាន់ ឃុំឫស្សីស្រុក ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិក្រាំងព្រៃផ្ដៅ ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិស្វាយចេក ឃុំឫស្សីស្រុក ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិពោធិខ្ពស់ ឃុំឫស្សីស្រុក ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិកំពង់ប្រាសាទ ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិក្រាំងចិន ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង"];
-let ADDR=load('rx_addrv',0)<3?null:load('rx_addr',null);save('rx_addrv',3);if(!ADDR||!ADDR.length)ADDR=DEF_ADDR.map(n=>({n,c:''}));
+const DEF_ADDR=["ភូមិតាហ៊ុយ ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិតាប៉ើ ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិក្រាំងក្រូច ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិទឹកវឹល ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិឈើទាល ឃុំឫស្សីស្រុក ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិរកាដុះ ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិពងទឹក ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិជ្រៃឧត្តម ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិក្រាំងតាយ៉ង ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិព្រៃមាន់ ឃុំឫស្សីស្រុក ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិក្រាំងព្រៃផ្ដៅ ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិស្វាយចេក ឃុំឫស្សីស្រុក ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិពោធិខ្ពស់ ឃុំឫស្សីស្រុក ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិកំពង់ប្រាសាទ ឃុំកំពង់ប្រាសាទ ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិក្រាំងចិន ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង", "ភូមិក្រាំងស្ករ ឃុំក្រាំងតាយ៉ង ស្រុកពាមជរ ខេត្តព្រៃវែង"];
+let ADDR=load('rx_addrv',0)<3?null:load('rx_addr',null);save('rx_addrv',3);if(ADDR&&!ADDR.some(x=>x.n===DEF_ADDR[DEF_ADDR.length-1])){ADDR.push({n:DEF_ADDR[DEF_ADDR.length-1],c:''});save('rx_addr',ADDR)}if(!ADDR||!ADDR.length)ADDR=DEF_ADDR.map(n=>({n,c:''}));
 let USE=load('rx_use',null);if(!USE||!USE.length)USE=DEF_USE.map(n=>({n,c:''}));
 let LAST=load('rx_lastuse',{});
 const medRow=(m={})=>{const d=document.createElement('div');d.className='med';d.innerHTML=`<input type="text" class="mn" list="medList" placeholder="វាយឈ្មោះថ្នាំ…" autocomplete="off"><input type="text" class="mq" placeholder="ចំនួន" inputmode="numeric"><button class="x" type="button" aria-label="លុប">×</button><div class="use"><input type="text" class="mu" placeholder="របៀបប្រើ"><button class="ub" type="button">របៀបប្រើ ▾</button></div>`;
@@ -366,7 +366,8 @@ const copyHTML=(o,tag)=>{const M=o.meds||[];
  <div class="pl"><span class="g1">ឈ្មោះអ្នកជំងឺ:${D(o.name)}</span><span>អាយុ:${D(o.age,'w10')}</span><span>ភេទ: ស្រី${rb(o,'sex','ស្រី')} ប្រុស${rb(o,'sex','ប្រុស')}</span><span>ចុះសហគមន៍${bx(o.community)}</span></div>
  <div class="pl"><span class="g1">អាសយដ្ឋាន:${D(o.addr)}</span></div>
  <div class="pl"><span class="g1">លេខប័ណ្ណសុខភាព:${D(o.card)}</span><span>កាលបរិច្ឆេទ:${D(kmDate(o.date),'w17')}</span><span>ទម្ងន់:${D(o.wt,'w6')}</span><span>កំពស់:${D(o.ht,'w6')}</span></div>
- <div class="pl vs"><span class="vh">សញ្ញាជីវិត:</span><span>ជីពចរ${D(o.pulse)}/នាទី</span><span>ចង្វាក់ដង្ហើម${D(o.resp)}/នាទី</span><span class="vb">សម្ពាធឈាម${D(o.bp)}mmHg</span><span>សីតុណ្ហភាព${D(o.temp)}°C</span></div>
+ <div class="pl vs"><span class="vh">សញ្ញាជីវិត:</span><span class="g2">ជីពចរ${D(o.pulse)}/នាទី</span><span class="g2">ចង្វាក់ដង្ហើម${D(o.resp)}/នាទី</span></div>
+ <div class="pl vs"><span class="vh" style="visibility:hidden">សញ្ញាជីវិត:</span><span class="g2">សម្ពាធឈាម${D(o.bp)}mmHg</span><span class="g2">សីតុណ្ហភាព${D(o.temp)}°C</span></div>
  <table class="pt"><colgroup><col style="width:28mm"><col style="width:23mm"><col></colgroup>
  <tr><td rowspan="4" style="vertical-align:middle;text-align:center">ផ្នែកពិគ្រោះជំងឺក្រៅ<br>${bx(o.opd)}</td><td rowspan="2">ករណី:${rb(o,'case','ចាស់')}ចាស់<br>${rb(o,'case','ថ្មី')}ថ្មី</td><td><div class="ln">រោគសញ្ញា:${D(o.sym)}</div></td></tr>
  <tr><td><div class="ln">រោគវិនិច្ឆ័យ:${D(o.dx)}</div></td></tr>
